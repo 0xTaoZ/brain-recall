@@ -1,0 +1,4 @@
+*.local.json
+bench/results.local*
+__pycache__/
+*.sqlite*

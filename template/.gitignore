@@ -1,0 +1,30 @@
+# Private local history of the shared brain. No remote. Text notes only.
+# Ignore everything, then allow plain-text knowledge files.
+*
+!*/
+!.gitignore
+!.gitkeep
+!*.md
+!*.py
+!*.sh
+!*.yml
+!*.yaml
+!*.toml
+!*.txt
+
+# Never track
+tmp/
+.backup-*/
+*.bak-*
+.DS_Store
+.claude/autoharness/
+**/node_modules/
+**/.venv/
+**/build/
+**/dist/
+**/cookies*
+**/*secret*
+**/*.env
+**/.env*
+
+# Skill folders that are their own git checkouts: list them here.

@@ -1,0 +1,10 @@
+{
+ "all_domains": true,
+ "exclude_sessions": [],
+ "questions": [
+  {"id": "d01", "category": "detail", "query": "staging database port", "gold_any": [["5433"]]},
+  {"id": "b01", "category": "debug", "query": "CI flaky test timeout fix", "gold_any": [["retry"], ["timeout"]]},
+  {"id": "p01", "category": "preference", "query": "commit message style", "gold_any": [["imperative"]]}
+ ],
+ "isolation_probes": ["exploit", "advisory draft"]
+}
