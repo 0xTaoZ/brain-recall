@@ -1,31 +1,36 @@
 # brain-recall
 
-English · [简体中文](README.zh-CN.md)
+English · [简体中文](README.zh-CN.md) · [Deutsch](README.de.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen) ![No LLM calls](https://img.shields.io/badge/LLM%20calls-0-brightgreen) [![Raw-RAG](https://img.shields.io/badge/built%20on-Raw--RAG-orange)](https://arxiv.org/abs/2610.30755)
 
-**Claude Code forgets every session. `brain-recall` gives it all of them back.**
+**One memory framework for every coding agent, every model and every teammate.**
 
-Claude Code already saves every conversation to disk, but each new session
-starts blank. `--resume` reloads one whole session; auto-memory keeps only
-what the model chose to write down. `brain-recall` searches *all* your past
-sessions, and every memory file your agents keep, and hands Claude the exact
-passage it needs in under a millisecond, about 2,000 tokens at a time.
+Claude Code, Codex, Gemini CLI, OpenCode: each agent keeps its own notes, and
+every new session starts blank. `brain-recall` turns everything your agents
+have already done into one shared memory with two layers:
 
-It works like the brain's hippocampus: it does not rewrite your memories, it
-keeps an index of where each one lives and brings back the original when it
-is needed. Codex, Gemini CLI and other agents can share the same index.
+- **Rules every agent loads.** A short, reviewed, git-versioned brain: your
+  conventions and decisions, shared by every agent and every person on the team.
+- **Evidence any agent can search.** Every past session and every memory file
+  from every agent, indexed verbatim, found in under a millisecond and handed
+  back about 2,000 tokens at a time.
 
-| Claude Code on one real history (305 sessions, 669 MB) | Claude Code alone<br><sub>CLAUDE.md + auto-memory</sub> | **+ brain-recall** |
+It works like the brain's hippocampus: it does not rewrite memories, it keeps
+an index of where each one lives and brings back the original when needed.
+Use it with one agent, across several models, or across a whole team.
+
+| One real history: 305 sessions + 130 memory files, 669 MB | Agent's built-in memory<br><sub>CLAUDE.md + auto-memory</sub> | **+ brain-recall** |
 | --- | :---: | :---: |
 | Questions about past work it can answer | 17 of 29 | **28 of 29** |
-| Context to bring back one answer | ~56,000 tokens (resume the session) | **~2,000 tokens** |
-| Works on sessions from before you installed it | — | **yes, all of them** |
+| Context to bring back one answer | ~56,000 tokens (reload the session) | **~2,000 tokens** |
+| Agents that share what was learned | only the one that wrote it | **all of them**<br><sub>sessions: Claude Code, Codex · memory files: + Gemini CLI, OpenCode, Cursor</sub> |
+| Works on history from before you installed it | — | **yes, all of it** |
 | LLM calls, servers, data leaving your machine | — | **none** |
 
 ```bash
 git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
-brain-recall init          # finds your sessions and old memories, indexes them, tells Claude how to search
+brain-recall init          # finds every agent's sessions and memories, builds the shared brain, indexes it
 brain-recall search "why did the container restart" -c
 ```
 
@@ -341,7 +346,7 @@ python3 -I bench/bench_context.py --db ~/.cache/brain-recall/recall.sqlite \
   Tokens are estimated (ASCII / 4, one per CJK character).
 - Apple M6 Mac mini, macOS 27.2, Python 3.13.7, SQLite 3.50.4.
 
-**Read the numbers honestly.** "Claude Code alone" means our own
+**Read the numbers honestly.** "Built-in memory" means our own Claude Code
 `CLAUDE.md` and auto-memory, which we maintain carefully (about 14,000 tokens
 loaded every session); a typical setup remembers less, so its gap would likely
 be larger, but we have not measured that. 29 questions from one person's history,
@@ -375,12 +380,13 @@ tests/                        python3 -I -m unittest discover -s tests
 
 ## In short
 
-- **What:** one searchable memory for all your coding agents, built from the
-  sessions and memory files they already have.
+- **What:** a memory framework shared by all your coding agents, models and
+  teammates: reviewed rules every agent loads, plus search over every session
+  and memory file they already have.
 - **How:** Raw-RAG style. Keep the original text, index it, retrieve on
   demand. No model rewrites anything, so nothing is lost at write time.
-- **Result on a real history:** Claude Code went from 17 to 28 of 29
-  questions about past work answered (58.6 % → 96.6 %), about 2,000 tokens of context per question, 0.95 ms per search,
+- **Result on a real history:** from 17 to 28 of 29 questions about past
+  work answered compared with the agent's built-in memory (58.6 % → 96.6 %), about 2,000 tokens of context per question, 0.95 ms per search,
   0 of 500 planted secrets indexed.
 - **Cost:** Python standard library, no LLM, no server, no API key, nothing
   leaves the machine. One command to set up: `brain-recall init`.

@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="314" viewBox="0 0 760 314" role="img" aria-label="Kontext, um eine Frage zu früherer Arbeit zu beantworten">
+<title>Kontext, um eine Frage zu früherer Arbeit zu beantworten</title>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Helvetica, Arial, sans-serif; fill: #191919; } .muted { fill: #666666; } .grid { stroke: #e6e6e6; } .base { stroke: #9c9c9c; } .ours { fill: #257de0; } .other { fill: #c4c4c4; }</style>
+<text x="0" y="24" font-size="17" font-weight="600">Kontext, um eine Frage zu früherer Arbeit zu beantworten</text>
+<text x="0" y="46" font-size="13" class="muted">Median-Tokens im Kontext des Agenten. Log-Skala: jede Gitterlinie ist 10×.</text>
+<line x1="250.0" x2="250.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="250.0" y="280" font-size="11" class="muted" text-anchor="middle">100</text>
+<line x1="330.0" x2="330.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="330.0" y="280" font-size="11" class="muted" text-anchor="middle">1k</text>
+<line x1="410.0" x2="410.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="410.0" y="280" font-size="11" class="muted" text-anchor="middle">10k</text>
+<line x1="490.0" x2="490.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="490.0" y="280" font-size="11" class="muted" text-anchor="middle">100k</text>
+<line x1="570.0" x2="570.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="570.0" y="280" font-size="11" class="muted" text-anchor="middle">1M</text>
+<line x1="650.0" x2="650.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="650.0" y="280" font-size="11" class="muted" text-anchor="middle">10M</text>
+<text x="238" y="98" font-size="13" text-anchor="end">Gesamte Historie im Prompt</text>
+<path d="M250 84 h345.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-345.4 z" class="other"/>
+<text x="607.4" y="98" font-size="13">2,33 Mio.</text>
+<text x="238" y="144" font-size="13" text-anchor="end">Sitzung neu lesen</text>
+<path d="M250 130 h216.1 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-216.1 z" class="other"/>
+<text x="478.1" y="144" font-size="13">56.431</text>
+<text x="238" y="190" font-size="13" text-anchor="end" font-weight="600">brain-recall, Top 8</text>
+<path d="M250 176 h99.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-99.2 z" class="ours"/>
+<text x="361.2" y="190" font-size="13" font-weight="600">1.952</text>
+<text x="238" y="236" font-size="13" text-anchor="end" font-weight="600">brain-recall, Top 3</text>
+<path d="M250 222 h64.1 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-64.1 z" class="ours"/>
+<text x="326.1" y="236" font-size="13" font-weight="600">710</text>
+<line x1="250" x2="250" y1="72" y2="262" class="base" stroke-width="1"/>
+<text x="0" y="306" font-size="11" class="muted">292 echte Sitzungen, 18 Fragen mit gefundenem Beleg. Tokens geschätzt. bench/bench_context.py</text>
+</svg>

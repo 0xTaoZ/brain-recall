@@ -1,28 +1,31 @@
 # brain-recall
 
-[English](README.md) · 简体中文
+[English](README.md) · 简体中文 · [Deutsch](README.de.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen) ![No LLM calls](https://img.shields.io/badge/LLM%20calls-0-brightgreen) [![Raw-RAG](https://img.shields.io/badge/built%20on-Raw--RAG-orange)](https://arxiv.org/abs/2610.30755)
 
-**Claude Code 每开一次新会话就忘一次。`brain-recall` 把过去所有会话都还给它。**
+**一套记忆框架，所有编程代理、所有模型、所有队友共用。**
 
-Claude Code 其实把每次对话都存在磁盘上，但每个新会话都从零开始。`--resume` 只能整段重新加载某一次会话；
-自动记忆只保留模型自己决定写下的内容。`brain-recall` 搜索你**全部**的历史会话，以及各代理保存的每个记忆文件，
-在一毫秒内把 Claude 需要的那一段原文交给它，每次约 2,000 tokens。
+Claude Code、Codex、Gemini CLI、OpenCode：每个代理各记各的，每个新会话都从零开始。
+`brain-recall` 把你的代理做过的一切，变成一份分两层的共享记忆：
 
-它的工作方式像大脑里的海马体：不改写你的记忆，只记住每段记忆存在哪里，需要时把原文找回来。
-Codex、Gemini CLI 等其他代理也可以共用同一个索引。
+- **规则层，每个代理都加载。** 简短、经过审核、用 git 管理版本的大脑：你的规范和决定，所有代理、团队里每个人共用。
+- **证据层，任何代理都能搜。** 所有代理过去的每次会话、每个记忆文件，按原文建索引，一毫秒内找到，每次只取回约 2,000 tokens。
 
-| Claude Code 在一份真实历史上（305 个会话，669 MB） | 只用 Claude Code<br><sub>CLAUDE.md + 自动记忆</sub> | **+ brain-recall** |
+它的工作方式像大脑里的海马体：不改写记忆，只记住每段记忆存在哪里，需要时把原文找回来。
+一个代理可以用，多个模型可以共用，整个团队也可以共用。
+
+| 一份真实历史：305 个会话 + 130 个记忆文件，669 MB | 代理自带记忆<br><sub>CLAUDE.md + 自动记忆</sub> | **+ brain-recall** |
 | --- | :---: | :---: |
 | 关于过往工作的问题能回答 | 29 个中 17 个 | **29 个中 28 个** |
 | 找回一个答案需要的上下文 | 约 56,000 tokens（重新加载会话） | **约 2,000 tokens** |
-| 对安装之前的会话也有效 | — | **是，全部有效** |
+| 学到的东西哪些代理能用 | 只有写下它的那一个 | **全部代理**<br><sub>会话：Claude Code、Codex · 记忆文件：另有 Gemini CLI、OpenCode、Cursor</sub> |
+| 对安装之前的历史也有效 | — | **是，全部有效** |
 | LLM 调用、服务器、数据离开本机 | — | **都没有** |
 
 ```bash
 git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
-brain-recall init          # 找出你的会话和旧记忆，建好索引，告诉 Claude 怎么搜
+brain-recall init          # 找出每个代理的会话和记忆，建好共享大脑，全部建索引
 brain-recall search "容器为什么重启" -c
 ```
 
@@ -258,7 +261,7 @@ python3 -I bench/bench_context.py --db ~/.cache/brain-recall/recall.sqlite \
 - **上下文成本**按 `search` 实际打印的样子计算（每条 600 字符），只统计证据在截断后仍然可见的问题（20 个中的 18 个），对比首条命中所在的完整会话和全部历史。token 为估算（ASCII 字符 / 4，每个中日韩字符算 1）。
 - 测试环境：Apple M6 Mac mini，macOS 27.2，Python 3.13.7，SQLite 3.50.4。
 
-**请诚实地看这些数字。** "只用 Claude Code"指的是我们自己的 `CLAUDE.md` 和自动记忆，维护得很用心（每次会话加载约 14,000 tokens）；一般用户记下的更少，差距很可能更大，但这一点我们没有测量。 29 个由作者出题、来自一个人历史的问题，是冒烟测试，不是排行榜；我们不和上面的系统比准确率，因为它们是在别的基准上测的。记忆文件里也包含我们的精选规则层，所以索引它们带来的提升有一部分与"精选"一栏重叠。检索漏掉的问题集中在一处：用英文提问、而原对话是中文，词法检索跨不过语言。脱敏基于模式匹配：覆盖已知的凭据格式和 `key = value` 赋值，并非所有密钥。
+**请诚实地看这些数字。** "代理自带记忆"指的是我们自己 Claude Code 的 `CLAUDE.md` 和自动记忆，维护得很用心（每次会话加载约 14,000 tokens）；一般用户记下的更少，差距很可能更大，但这一点我们没有测量。 29 个由作者出题、来自一个人历史的问题，是冒烟测试，不是排行榜；我们不和上面的系统比准确率，因为它们是在别的基准上测的。记忆文件里也包含我们的精选规则层，所以索引它们带来的提升有一部分与"精选"一栏重叠。检索漏掉的问题集中在一处：用英文提问、而原对话是中文，词法检索跨不过语言。脱敏基于模式匹配：覆盖已知的凭据格式和 `key = value` 赋值，并非所有密钥。
 
 ## 路线图
 
@@ -281,9 +284,9 @@ tests/                        python3 -I -m unittest discover -s tests
 
 ## 一句话总结
 
-- **是什么：** 用各编程代理已有的会话和记忆文件，建成一份所有代理共用、可搜索的记忆。
+- **是什么：** 所有编程代理、模型和队友共用的记忆框架：每个代理都加载的审核规则，加上对它们已有的全部会话和记忆文件的搜索。
 - **怎么做：** Raw-RAG 路线。保留原文、建索引、按需检索；没有模型改写任何东西，所以写入时什么都不丢。
-- **真实历史上的结果：** Claude Code 能回答的过往工作问题从 29 个中 17 个升到 28 个（58.6% → 96.6%），每个问题约 2,000 tokens 上下文，每次搜索 0.95 ms，植入的 500 个假密钥 0 个进入索引。
+- **真实历史上的结果：** 与代理自带记忆相比，能回答的过往工作问题从 29 个中 17 个升到 28 个（58.6% → 96.6%），每个问题约 2,000 tokens 上下文，每次搜索 0.95 ms，植入的 500 个假密钥 0 个进入索引。
 - **成本：** 只用 Python 标准库，不需要 LLM、服务器或 API 密钥，数据不离开本机。一条命令完成部署：`brain-recall init`。
 
 ## 许可证

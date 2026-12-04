@@ -2,7 +2,7 @@
 
     python3 -I docs/make_figures.py
 
-Writes docs/context.svg, docs/coverage.svg (+ .zh.svg variants) and
+Writes docs/context.svg, docs/coverage.svg (+ .zh/.de variants) and
 docs/demo.svg. Each chart has a light and a .dark variant.
 """
 
@@ -78,9 +78,9 @@ TEXT = {
                      "brain-recall, top 3 hits"],
         "ctx_note": "292 real sessions, 18 questions whose evidence recall returns. Tokens estimated. bench/bench_context.py",
         "cov_title": "Questions about past work that the agent can answer",
-        "cov_sub": "Share of 29 questions whose evidence reaches the agent. Own memory = CLAUDE.md + auto-memory.",
-        "cov_rows": ["Claude Code's own memory", "Search over session logs", "Search over logs + memory files",
-                     "Claude Code + brain-recall"],
+        "cov_sub": "Share of 29 questions whose evidence reaches the agent. Built-in = CLAUDE.md + auto-memory.",
+        "cov_rows": ["Built-in agent memory", "Search over session logs", "Search over logs + memory files",
+                     "With brain-recall"],
         "cov_note": "One person's history, questions written by the authors: a smoke test, not a leaderboard. bench/bench_recall.py",
     },
     "zh": {
@@ -89,18 +89,32 @@ TEXT = {
         "ctx_rows": ["把全部历史塞进提示词", "重读答案所在的会话", "brain-recall，前 8 条", "brain-recall，前 3 条"],
         "ctx_note": "292 个真实会话，18 个 recall 能取回证据的问题；token 为估算。bench/bench_context.py",
         "cov_title": "代理能回答的过往工作问题",
-        "cov_sub": "29 个问题中，回答所需证据能到达代理面前的比例。自带记忆 = CLAUDE.md + 自动记忆。",
-        "cov_rows": ["Claude Code 自带记忆", "只搜会话日志", "搜日志 + 记忆文件", "Claude Code + brain-recall"],
+        "cov_sub": "29 个问题中，回答所需证据能到达代理面前的比例。自带 = CLAUDE.md + 自动记忆。",
+        "cov_rows": ["代理自带记忆", "只搜会话日志", "搜日志 + 记忆文件", "With brain-recall"],
         "cov_note": "一个人的历史、作者自己出题：冒烟测试，不是排行榜。bench/bench_recall.py",
+    },
+    "de": {
+        "ctx_title": "Kontext, um eine Frage zu früherer Arbeit zu beantworten",
+        "ctx_sub": "Median-Tokens im Kontext des Agenten. Log-Skala: jede Gitterlinie ist 10×.",
+        "ctx_rows": ["Gesamte Historie im Prompt", "Sitzung neu lesen", "brain-recall, Top 8",
+                     "brain-recall, Top 3"],
+        "ctx_note": "292 echte Sitzungen, 18 Fragen mit gefundenem Beleg. Tokens geschätzt. bench/bench_context.py",
+        "cov_title": "Fragen zu früherer Arbeit, die der Agent beantworten kann",
+        "cov_sub": "Anteil von 29 Fragen, deren Beleg beim Agenten ankommt. Eingebaut = CLAUDE.md + Auto-Memory.",
+        "cov_rows": ["Eingebautes Agenten-Gedächtnis", "Suche in Sitzungsprotokollen",
+                     "Protokolle + Gedächtnisdateien", "Mit brain-recall"],
+        "cov_note": "Historie einer Person, Fragen von den Autoren: ein Rauchtest, keine Bestenliste. bench/bench_recall.py",
+        "shown": ["2,33 Mio.", "56.431", "1.952", "710"],
+        "decimal": ",",
     },
 }
 
 
 def main() -> None:
     for lang, t in TEXT.items():
-        suffix = "" if lang == "en" else ".zh"
+        suffix = "" if lang == "en" else f".{lang}"
         ctx = [2_329_109, 56_431, 1_952, 710]
-        shown = ["2.33M", "56,431", "1,952", "710"]
+        shown = t.get("shown", ["2.33M", "56,431", "1,952", "710"])
         bars(OUT / f"context{suffix}.svg", t["ctx_title"], t["ctx_sub"],
              [(label, v, s, i >= 2) for i, (label, v, s) in enumerate(zip(t["ctx_rows"], ctx, shown))],
              log_scale(100, 10_000_000),
@@ -108,7 +122,7 @@ def main() -> None:
              t["ctx_note"])
         cov = [58.6, 69.0, 79.3, 96.6]
         bars(OUT / f"coverage{suffix}.svg", t["cov_title"], t["cov_sub"],
-             [(label, v, f"{v:.1f} %", i == 3) for i, (label, v) in enumerate(zip(t["cov_rows"], cov))],
+             [(label, v, f"{v:.1f} %".replace(".", t.get("decimal", ".")), i == 3) for i, (label, v) in enumerate(zip(t["cov_rows"], cov))],
              lambda v: v / 100, [(0, "0"), (25, "25 %"), (50, "50 %"), (75, "75 %"), (100, "100 %")],
              t["cov_note"])
     demo()
