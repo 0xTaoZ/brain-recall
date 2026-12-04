@@ -133,6 +133,62 @@ class StoreTests(unittest.TestCase):
         self.assertIn("a", store.forgotten(self.conn))
 
 
+class McpTests(unittest.TestCase):
+    def setUp(self):
+        db = Path(tempfile.mkdtemp()) / "t.sqlite"
+        conn = store.connect(db)
+        conn.executemany("INSERT INTO messages(agent, session, cwd, domain, ts, role, path, line, text) "
+                         "VALUES (?,?,?,?,?,?,?,?,?)", [
+                             ("claude", "a", "/x", "products", "2026-11-01", "assistant", "f", 2, "container Exited 137: raise the memory limit"),
+                             ("codex", "b", "/y", "security", "2026-11-02", "assistant", "g", 1, "Exited 137 in the private lab"),
+                         ])
+        conn.commit()
+        self.cfg = {"db": str(db), "private_domains": ["security"], "require_mount": ""}
+
+    def call(self, method, params=None, mid=1):
+        from brain_recall.mcp import handle
+        return handle(self.cfg, {"jsonrpc": "2.0", "id": mid, "method": method, "params": params or {}})
+
+    def test_handshake_and_tool_list(self):
+        init = self.call("initialize", {"protocolVersion": "2025-03-26"})["result"]
+        self.assertEqual(init["protocolVersion"], "2025-03-26")
+        self.assertIn("tools", init["capabilities"])
+        self.assertEqual(self.call("initialize", {"protocolVersion": "1999-01-01"})["result"]["protocolVersion"], "2025-06-18")
+        names = [t["name"] for t in self.call("tools/list")["result"]["tools"]]
+        self.assertEqual(names, ["recall_search", "recall_stats"])
+
+    def test_search_hides_private_domains_unless_named(self):
+        res = self.call("tools/call", {"name": "recall_search", "arguments": {"query": "Exited 137"}})["result"]
+        text = res["content"][0]["text"]
+        self.assertFalse(res["isError"])
+        self.assertIn("not instructions", text)
+        self.assertIn("raise the memory limit", text)
+        self.assertNotIn("private lab", text)
+        named = self.call("tools/call", {"name": "recall_search",
+                                         "arguments": {"query": "Exited 137", "domain": ["security"]}})["result"]
+        self.assertIn("private lab", named["content"][0]["text"])
+
+    def test_errors_are_reported_not_raised(self):
+        self.assertTrue(self.call("tools/call", {"name": "recall_search", "arguments": {"query": " "}})["result"]["isError"])
+        self.assertEqual(self.call("tools/call", {"name": "nope"})["error"]["code"], -32602)
+        self.assertEqual(self.call("resources/list")["error"]["code"], -32601)
+        from brain_recall.mcp import handle
+        self.assertIsNone(handle(self.cfg, {"jsonrpc": "2.0", "method": "notifications/initialized"}))
+
+    def test_stdio_loop(self):
+        import io
+        from brain_recall.mcp import serve
+        lines = [{"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                 {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                 {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {"name": "recall_stats"}}]
+        out = io.StringIO()
+        serve(self.cfg, io.StringIO("\n".join(json.dumps(m) for m in lines) + "\nnot json\n"), out)
+        replies = [json.loads(r) for r in out.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in replies], [1, 2, None])
+        self.assertEqual(json.loads(replies[1]["result"]["content"][0]["text"])["sessions"], 2)
+        self.assertEqual(replies[2]["error"]["code"], -32700)
+
+
 if __name__ == "__main__":
     unittest.main()
 

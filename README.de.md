@@ -328,6 +328,27 @@ team-notes = "~/notes::**/*.md"
 | `search TERMS [-c] [--json] [--agent A] [--domain D] [--all-domains] [--project P] [--since DATE] [--tools]` | sortierte Treffer mit Herkunft |
 | `stats` | Sitzungen, Nachrichten, Indexgröße, Anzahl Bereinigungen |
 | `forget SESSION` | eine Sitzung löschen und nie wieder indexieren |
+| `mcp` | `recall_search` und `recall_stats` über stdio für MCP-Clients bereitstellen |
+
+### Als MCP-Server nutzen
+
+Clients ohne Shell (Cursor, Claude Desktop, Windsurf, jeder MCP-Client) durchsuchen
+denselben Index über `brain-recall mcp`: ein stdio-Server nur mit der
+Standardbibliothek, zwei Werkzeuge nur zum Lesen (`recall_search`,
+`recall_stats`), private Bereiche ausgeschlossen, außer sie werden genannt.
+
+```bash
+claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+```
+
+Cursor, Claude Desktop und andere erhalten denselben Befehl in ihren MCP-Einstellungen:
+
+```json
+{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+```
+
+Absoluten Pfad verwenden: Desktop-Apps starten oft ohne `~/.local/bin` im `PATH`.
 
 ## Benchmarks
 
@@ -386,7 +407,6 @@ nicht jedes Geheimnis.
 
 - Dichte Suche + Cross-Encoder-Reranking als Option, gemessen auf demselben
   Benchmark, einschließlich sprachübergreifender Fragen.
-- MCP-Server für Clients ohne Shell.
 - Sitzungsprotokolle von Gemini CLI, OpenCode, Copilot CLI und Cursor.
 - `source:`-Rückverweise von Fakten der Regelschicht auf ihre Ursprungssitzung.
 
@@ -394,7 +414,7 @@ nicht jedes Geheimnis.
 
 ```
 bin/brain-recall              Startskript
-src/brain_recall/             parsers · memories · init · redact · store · domains · cli
+src/brain_recall/             parsers · memories · init · redact · store · domains · cli · mcp
 template/                     eine Start-Regelschicht: AGENTS.md, memory/, domains/
 scripts/                      stündliche Synchronisierung + launchd-Vorlage
 bench/                        Benchmarks

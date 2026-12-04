@@ -6,6 +6,7 @@
     brain-recall search "CSP nonce"     ranked hits with file:line provenance
     brain-recall stats                  index size, sessions, redaction counts
     brain-recall forget <session-id>    remove a session and never index it again
+    brain-recall mcp                    serve search to MCP clients over stdio
 """
 
 from __future__ import annotations
@@ -266,6 +267,11 @@ def cmd_forget(cfg: dict, args) -> int:
     return 0
 
 
+def cmd_mcp(cfg: dict, args) -> int:
+    from .mcp import serve
+    return serve(cfg)
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="brain-recall", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -295,10 +301,11 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("stats", help="index statistics")
     f = sub.add_parser("forget", help="delete a session and exclude it from future ingests")
     f.add_argument("session")
+    sub.add_parser("mcp", help="serve recall_search and recall_stats to MCP clients over stdio")
     args = p.parse_args(argv)
     cfg = load_config()
     return {"ingest": cmd_ingest, "detect": cmd_detect, "init": cmd_init, "search": cmd_search, "stats": cmd_stats,
-            "forget": cmd_forget}[args.cmd](cfg, args)
+            "forget": cmd_forget, "mcp": cmd_mcp}[args.cmd](cfg, args)
 
 
 if __name__ == "__main__":

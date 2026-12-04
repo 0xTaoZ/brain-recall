@@ -34,6 +34,8 @@ brain-recall init          # finds every agent's sessions and memories, builds t
 brain-recall search "why did the container restart" -c
 ```
 
+In Cursor, Claude Desktop or any MCP client: [`brain-recall mcp`](#use-it-as-an-mcp-server).
+
 <p align="center"><img src="docs/demo.svg" alt="brain-recall detect and search in a terminal" width="820"></p>
 <p align="center"><sub>detect output from a real run (paths shortened, rows omitted); the search hit is shortened and paraphrased.</sub></p>
 
@@ -312,6 +314,27 @@ team-notes = "~/notes::**/*.md"
 | `search TERMS [-c] [--json] [--agent A] [--domain D] [--all-domains] [--project P] [--since DATE] [--tools]` | ranked hits with provenance |
 | `stats` | sessions, messages, index size, redaction count |
 | `forget SESSION` | delete a session and never index it again |
+| `mcp` | serve `recall_search` and `recall_stats` to MCP clients over stdio |
+
+### Use it as an MCP server
+
+Clients without a shell (Cursor, Claude Desktop, Windsurf, any MCP client) can
+search the same index through `brain-recall mcp`: a stdio server written with
+the standard library, two read-only tools (`recall_search`, `recall_stats`),
+private domains excluded unless named.
+
+```bash
+claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+```
+
+Cursor, Claude Desktop and others take the same command in their MCP settings:
+
+```json
+{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+```
+
+Use the absolute path: desktop apps often start without `~/.local/bin` on `PATH`.
 
 ## Benchmarks
 
@@ -367,7 +390,6 @@ known credential formats and `key = value` assignments, not every secret.
 
 - Dense retrieval + cross-encoder rerank behind a flag, measured on the same
   benchmark, including cross-language questions.
-- MCP server for clients without a shell.
 - Session logs from Gemini CLI, OpenCode, Copilot CLI and Cursor.
 - `source:` back-links from rule-layer facts to the session they came from.
 
@@ -375,7 +397,7 @@ known credential formats and `key = value` assignments, not every secret.
 
 ```
 bin/brain-recall              launcher
-src/brain_recall/             parsers · memories · init · redact · store · domains · cli
+src/brain_recall/             parsers · memories · init · redact · store · domains · cli · mcp
 template/                     a starting rule layer: AGENTS.md, memory/, domains/
 scripts/                      hourly sync + launchd template
 bench/                        benchmarks

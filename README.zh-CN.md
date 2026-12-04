@@ -237,6 +237,26 @@ team-notes = "~/notes::**/*.md"
 | `search TERMS [-c] [--json] [--agent A] [--domain D] [--all-domains] [--project P] [--since DATE] [--tools]` | 带出处的排序结果 |
 | `stats` | 会话数、消息数、索引大小、脱敏次数 |
 | `forget SESSION` | 删除一个会话，并且以后不再索引它 |
+| `mcp` | 通过 stdio 向 MCP 客户端提供 `recall_search` 和 `recall_stats` |
+
+### 作为 MCP 服务使用
+
+没有 shell 的客户端（Cursor、Claude Desktop、Windsurf 及任何 MCP 客户端）可以通过
+`brain-recall mcp` 搜索同一个索引：只用标准库写的 stdio 服务，两个只读工具
+（`recall_search`、`recall_stats`），私有领域默认排除，除非指名。
+
+```bash
+claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+```
+
+Cursor、Claude Desktop 等在 MCP 设置里填同一条命令：
+
+```json
+{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+```
+
+请用绝对路径：桌面应用启动时 `PATH` 里常常没有 `~/.local/bin`。
 
 ## 基准测试
 
@@ -271,7 +291,6 @@ python3 -I bench/bench_context.py --db ~/.cache/brain-recall/recall.sqlite \
 ## 路线图
 
 - 稠密检索 + 交叉编码器重排序，作为可选开关，在同一基准上测量，包括跨语言问题。
-- 为没有 shell 的客户端提供 MCP 服务。
 - 支持 Gemini CLI、OpenCode、Copilot CLI 和 Cursor 的会话日志。
 - 从规则层事实回链到来源会话的 `source:` 字段。
 
@@ -279,7 +298,7 @@ python3 -I bench/bench_context.py --db ~/.cache/brain-recall/recall.sqlite \
 
 ```
 bin/brain-recall              启动脚本
-src/brain_recall/             parsers · memories · init · redact · store · domains · cli
+src/brain_recall/             parsers · memories · init · redact · store · domains · cli · mcp
 template/                     起步用的规则层：AGENTS.md、memory/、domains/
 scripts/                      每小时同步 + launchd 模板
 bench/                        基准测试
