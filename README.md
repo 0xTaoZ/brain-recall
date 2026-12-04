@@ -2,17 +2,17 @@
 
 English · [简体中文](README.zh-CN.md)
 
-**One memory for every coding agent you run.** Curated rules up front, every
-past session searchable, secrets never indexed.
+**Long memory, short context.** Your coding agents remember every past
+session, yet each session starts small: a few reviewed rules are always
+loaded, and history is fetched only when needed, about 2,000 tokens at a time,
+with secrets removed before anything is indexed.
 
-> **+34.5 points.** On 29 questions about our own past work, curated memory
-> alone answered 58.6 %. Adding a sub-millisecond search over raw session
-> history raised that to **93.1 %**, at zero extra tokens per session.
-
-Claude Code, Codex and friends each keep their own notes and forget the rest.
-`shared-brain` gives all of them the same brain: a small reviewed rule layer
-that loads every session, and `brain-recall`, a redacted full-text index over
-everything the agents have already discussed.
+> **One agent:** it stops re-asking and re-debugging. Evidence that would
+> cost **56k tokens** to re-read from the old session arrives in **~2k**.
+> **Many agents:** Claude Code, Codex and others share one brain, so what one
+> learned yesterday the other can find today.
+> **Measured:** curated memory alone answered 58.6 % of our questions about
+> past work; with recall, **93.1 %**.
 
 ```console
 $ brain-recall search "Exited 137" -c
@@ -25,31 +25,80 @@ $ brain-recall search "Exited 137" -c
 ```
 <sub>Output shape from a real run; the text is shortened and paraphrased.</sub>
 
-| On a real history: 292 sessions, 664 MB of logs | |
+## The numbers
+
+Measured on one real history: 292 sessions and 664 MB of logs, written over two months.
+
+**Context**
+
+| Getting the evidence for one question | Tokens in context (median) |
+| --- | ---: |
+| Put all history in the prompt | 2,329,000 (larger than any context window) |
+| Re-read the session that holds the answer | 56,431 |
+| **`brain-recall`, top 8 hits** | **1,952** (max 2,828) |
+| **`brain-recall`, top 3 hits** | **710** |
+
+That is **~30× less** than re-reading a session and **~1,200× less** than
+long-context stuffing. Nothing from history is loaded until the agent asks.
+
+**Coverage**
+
+| Questions about past work (n = 29) | Answered |
+| --- | ---: |
+| Curated memory alone | 58.6 % |
+| `brain-recall` alone (top 8) | 69.0 % |
+| **Both** | **93.1 %** |
+
+**Speed and safety**
+
+| | |
 | --- | --- |
-| Full index build | **4.8 s** · 42 MB peak memory · index = **7 %** of log size |
 | Query latency | **0.78 ms** p50 · 9.3 ms p95 |
-| Questions answerable with curated memory alone | 58.6 % |
-| … with `brain-recall` alone (top 8) | 69.0 % |
-| **… with both** | **93.1 %** |
+| Full index rebuild | **4.8 s** · 42 MB peak memory · index = **7 %** of log size |
 | Planted secrets that reached the index | **0 / 500** (10 credential formats) |
 | Benign look-alikes wrongly redacted | **0 / 1,400** |
 | Private-domain hits leaked into default search | **0** |
 
 Zero dependencies: Python 3.11+ standard library and SQLite FTS5. 700 lines
-of library code; about 1,070 with tests and the benchmark.
+of library code; about 1,070 with tests and benchmarks.
 
-**What these numbers mean in practice**
+## Does this fix long context?
 
-- **Searching your whole history costs less than a keystroke.** 0.78 ms is
-  about 1/20 of one display frame; the agent pays one shell call, not a model
-  call, and nothing is loaded until it asks.
-- **Re-indexing everything takes 5 seconds**, so there is no stale cache to
-  manage: rebuild after any parser change. Incremental ingest is faster still.
-- **Two months of agent work fits in 48 MB.** Dropping tool output, injected
-  system text and replayed summaries keeps only what was said and decided.
-- **Safe to point at real logs.** Not one planted credential reached the
-  index, and not one UUID, git SHA or hash was mangled on the way.
+It fixes the memory part of it. Long sessions degrade because the window fills
+with old turns, tool output and stale notes, and the model attends to them
+poorly. The usual answers make that worse: memory files grow every week, and
+long-context models invite you to paste in everything.
+
+`shared-brain` keeps the window small instead:
+
+1. **A small fixed cost.** Only reviewed rules and a one-line-per-fact index
+   load at start. Everything else stays on disk.
+2. **Pay per question.** When the agent needs the past, one search brings back
+   a few hundred to a few thousand tokens of verbatim evidence with
+   `file:line` provenance, instead of a summary that may have dropped the
+   detail.
+3. **Safe to start fresh.** Because every session stays searchable, you can
+   `/clear` or start a new session early instead of dragging a long one along.
+   Compaction loses detail; recall does not.
+4. **Rules shrink over time.** Handoff notes and project diaries no longer
+   need to live in the always-loaded files: the session that produced them is
+   one search away.
+
+It does not shrink the work in front of the agent: a large refactor still
+needs its files in context.
+
+## One agent or many
+
+**One agent.** Point `brain-recall` at your Claude Code (or Codex) logs, add
+five lines to your `CLAUDE.md`, and your agent can answer "what did we decide
+about X", "how did we fix this last time" and "which version did we pin"
+without asking you or redoing the work. Nothing else is required: no server,
+no model, no vector database.
+
+**Many agents.** Every client reads the same rule layer and searches the same
+index. A bug Codex fixed on Monday shows up when Claude Code hits it on
+Friday, with the session it came from. Domains keep work apart: a private
+domain such as `security` stays out of results unless asked for.
 
 ---
 
@@ -186,11 +235,13 @@ hourly with `scripts/shared-brain-sync.plist.template` (macOS) or cron.
 
 ## Benchmarks
 
-`bench/bench_recall.py` reproduces every number above against your own index:
+Two scripts reproduce every number above against your own index:
 
 ```bash
 python3 -I bench/bench_recall.py --db ~/.cache/shared-brain/recall.sqlite \
   --brain ~/brain --questions bench/questions.local.json
+python3 -I bench/bench_context.py --db ~/.cache/shared-brain/recall.sqlite \
+  --questions bench/questions.local.json --always ~/brain/AGENTS.md ~/brain/memory/MEMORY.md
 ```
 
 - **Redaction** plants synthetic canaries (Anthropic, OpenAI, GitHub, AWS,
@@ -202,6 +253,11 @@ python3 -I bench/bench_recall.py --db ~/.cache/shared-brain/recall.sqlite \
   top-k hit, or in the curated files). Bring your own questions; the file
   format is in `bench/questions.example.json`. Ours stay private because they
   are about our own work.
+- **Context cost** counts the hits exactly as `search` prints them (600
+  characters per hit) and only for questions whose evidence survives that
+  preview: 18 of the 20 that recall finds. The comparison is the full session
+  holding the first matching hit, and all indexed history. Token counts are
+  estimated (ASCII / 4, one per CJK character); the ratios are what matter.
 - Measured on an Apple M6 Mac mini, macOS 27.2, Python 3.13.7, SQLite 3.50.4.
 
 **Read the numbers honestly.** 29 questions from one person's history, written
