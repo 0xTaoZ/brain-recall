@@ -29,6 +29,8 @@ brain-recall init          # 找出每个代理的会话和记忆，建好共享
 brain-recall search "容器为什么重启" -c
 ```
 
+想要带多 Agent 群聊、跨厂商额度自动接力并原生内置 `brain-recall` 的 Mac 桌面端？见 [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms)。
+
 <p align="center"><img src="docs/demo.svg" alt="在终端里运行 brain-recall detect 和 search" width="820"></p>
 <p align="center"><sub>detect 输出来自真实运行（路径已缩短，省略了部分行）；搜索结果经过缩短和改写。</sub></p>
 

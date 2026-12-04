@@ -36,6 +36,8 @@ brain-recall init          # findet Sitzungen und Gedächtnisse aller Agenten, b
 brain-recall search "warum ist der Container neu gestartet" -c
 ```
 
+Suchst du eine lokale Mac-Desktop-App mit Multi-Agent-Gruppenchat, anbieterübergreifendem Kontingent-Failover und integriertem `brain-recall`? Siehe [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms).
+
 <p align="center"><img src="docs/demo.svg" alt="brain-recall detect und search im Terminal" width="820"></p>
 <p align="center"><sub>detect-Ausgabe aus einem echten Lauf (Pfade gekürzt, Zeilen ausgelassen); der Suchtreffer ist gekürzt und sinngemäß wiedergegeben.</sub></p>
 

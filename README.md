@@ -35,6 +35,7 @@ brain-recall search "why did the container restart" -c
 ```
 
 In Cursor, Claude Desktop or any MCP client: [`brain-recall mcp`](#use-it-as-an-mcp-server).
+Want a Mac desktop group chat for multi-agent work with `brain-recall` and cross-vendor quota failover built in? See [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms).
 
 <p align="center"><img src="docs/demo.svg" alt="brain-recall detect and search in a terminal" width="820"></p>
 <p align="center"><sub>detect output from a real run (paths shortened, rows omitted); the search hit is shortened and paraphrased.</sub></p>
