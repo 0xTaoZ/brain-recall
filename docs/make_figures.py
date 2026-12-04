@@ -3,7 +3,7 @@
     python3 -I docs/make_figures.py
 
 Writes docs/context.svg, docs/coverage.svg (+ .zh/.de variants) and
-docs/demo.svg. Each chart has a light and a .dark variant.
+docs/compare.svg, docs/demo.svg. Each chart has a light and a .dark variant.
 """
 
 from __future__ import annotations
@@ -110,6 +110,80 @@ TEXT = {
 }
 
 
+FLOW = {
+    "en": {
+        "title": "Two ways to give an agent memory",
+        "them": "Typical agent memory: Mem0, claude-mem, Hindsight",
+        "us": "brain-recall: Raw-RAG",
+        "them_boxes": [["Conversation"], ["An LLM rewrites", "it into facts"], ["Fact store"], ["Search"], ["A summary,", "detail may be gone"]],
+        "us_boxes": [["Conversation"], ["Secrets", "redacted"], ["Verbatim index", "SQLite FTS5 trigram"], ["Search", "under 1 ms"], ["Exact text", "+ file:line"]],
+        "them_cost": "Needs a model call per session, an API key, often a server or worker. History from before install is not in it.",
+        "us_cost": "Needs the Python standard library. Zero LLM calls, nothing leaves the machine, all existing history searchable.",
+        "note": "Raw-RAG (arXiv 2610.30755): retrieval over raw history beat 12 memory systems in 6 of 7 scenarios.",
+    },
+    "zh": {
+        "title": "给代理记忆的两种做法",
+        "them": "常见代理记忆：Mem0、claude-mem、Hindsight",
+        "us": "brain-recall：Raw-RAG",
+        "them_boxes": [["对话"], ["LLM 改写", "成“事实”"], ["事实库"], ["搜索"], ["摘要，", "细节可能已丢"]],
+        "us_boxes": [["对话"], ["脱敏", "去掉密钥"], ["原文索引", "SQLite FTS5 三元组"], ["搜索", "1 毫秒内"], ["原文", "+ 文件:行号"]],
+        "them_cost": "每个会话都要调用模型，需要 API key，常需服务器或后台进程；安装之前的历史不在里面。",
+        "us_cost": "只需 Python 标准库。零 LLM 调用，数据不出本机，已有历史全部可搜。",
+        "note": "Raw-RAG（arXiv 2610.30755）：直接检索原始历史，在 7 个场景中的 6 个胜过 12 个记忆系统。",
+    },
+    "de": {
+        "title": "Zwei Wege, einem Agenten ein Gedächtnis zu geben",
+        "them": "Übliches Agenten-Gedächtnis: Mem0, claude-mem, Hindsight",
+        "us": "brain-recall: Raw-RAG",
+        "them_boxes": [["Gespräch"], ["Ein LLM schreibt", "es in Fakten um"], ["Faktenspeicher"], ["Suche"], ["Kurzfassung,", "Details evtl. weg"]],
+        "us_boxes": [["Gespräch"], ["Geheimnisse", "entfernt"], ["Index im Wortlaut", "SQLite FTS5 Trigramm"], ["Suche", "unter 1 ms"], ["Originaltext", "+ datei:zeile"]],
+        "them_cost": "Modellaufruf pro Sitzung, API-Schlüssel, oft Server oder Worker. Ältere Historie fehlt.",
+        "us_cost": "Nur Python-Standardbibliothek. Null LLM-Aufrufe, nichts verlässt den Rechner, alle Historie durchsuchbar.",
+        "note": "Raw-RAG (arXiv 2610.30755): Suche über Rohhistorie schlug 12 Gedächtnissysteme in 6 von 7 Szenarien.",
+    },
+}
+
+
+def flow(lang: str, t: dict) -> None:
+    """Two-lane write-path diagram: model-based memory (gray) vs brain-recall (blue)."""
+    suffix = "" if lang == "en" else f".{lang}"
+    for theme, c in THEMES.items():
+        w, bw, gap, bh, h = 760, 128, 30, 54, 340
+        out = OUT / (f"compare{suffix}.svg" if theme == "light" else f"compare{suffix}.dark.svg")
+        css = style(c) + (f"<style>.box {{ fill: none; stroke: {c['other']}; stroke-width: 1.5; }} "
+                          f".boxus {{ fill: none; stroke: {c['ours']}; stroke-width: 2; }} "
+                          f".arrow {{ stroke: {c['base']}; stroke-width: 1.5; }} "
+                          f".arrowus {{ stroke: {c['ours']}; stroke-width: 2; }} "
+                          f".head {{ fill: {c['base']}; }} .headus {{ fill: {c['ours']}; }}</style>")
+        parts = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" '
+                 f'role="img" aria-label="{escape(t["title"])}">', f"<title>{escape(t['title'])}</title>", css,
+                 f'<text x="0" y="24" font-size="17" font-weight="600">{escape(t["title"])}</text>']
+        lanes = [(t["them"], t["them_boxes"], t["them_cost"], False), (t["us"], t["us_boxes"], t["us_cost"], True)]
+        for lane, (label, boxes, cost, ours) in enumerate(lanes):
+            y0 = 64 + lane * 140
+            weight = ' font-weight="600"' if ours else ""
+            parts.append(f'<text x="0" y="{y0}" font-size="14"{weight}>{escape(label)}</text>')
+            by = y0 + 14
+            for i, lines in enumerate(boxes):
+                bx = i * (bw + gap)
+                parts.append(f'<rect x="{bx + 1}" y="{by}" width="{bw - 2}" height="{bh}" rx="8" '
+                             f'class="{"boxus" if ours else "box"}"/>')
+                ty = by + bh / 2 + (5 if len(lines) == 1 else -3)
+                for k, line in enumerate(lines):
+                    size, cls = (13, "") if k == 0 else (11, ' class="muted"')
+                    parts.append(f'<text x="{bx + bw / 2}" y="{ty + k * 16}" font-size="{size}" '
+                                 f'text-anchor="middle"{cls}>{escape(line)}</text>')
+                if i < len(boxes) - 1:
+                    ax, ay = bx + bw + 3, by + bh / 2
+                    parts.append(f'<line x1="{ax}" x2="{ax + gap - 10}" y1="{ay}" y2="{ay}" '
+                                 f'class="{"arrowus" if ours else "arrow"}"/>')
+                    parts.append(f'<path d="M{ax + gap - 4} {ay} l-7 -4 v8 z" class="{"headus" if ours else "head"}"/>')
+            parts.append(f'<text x="0" y="{by + bh + 24}" font-size="12" class="muted">{escape(cost)}</text>')
+        parts.append(f'<text x="0" y="{h - 10}" font-size="11" class="muted">{escape(t["note"])}</text>')
+        parts.append("</svg>")
+        out.write_text("\n".join(parts) + "\n")
+
+
 def main() -> None:
     for lang, t in TEXT.items():
         suffix = "" if lang == "en" else f".{lang}"
@@ -125,6 +199,8 @@ def main() -> None:
              [(label, v, f"{v:.1f} %".replace(".", t.get("decimal", ".")), i == 3) for i, (label, v) in enumerate(zip(t["cov_rows"], cov))],
              lambda v: v / 100, [(0, "0"), (25, "25 %"), (50, "50 %"), (75, "75 %"), (100, "100 %")],
              t["cov_note"])
+    for lang, t in FLOW.items():
+        flow(lang, t)
     demo()
 
 

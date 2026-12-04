@@ -58,6 +58,11 @@ Most agent memory systems put a model between the conversation and the store:
 it decides what to keep and writes it down. `brain-recall` keeps the
 conversation itself and searches it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/compare.dark.svg">
+  <img src="docs/compare.svg" alt="Two ways to give an agent memory: model-based memory rewrites conversations into facts; brain-recall indexes them verbatim" width="760">
+</picture>
+
 | | What is stored | Needs to run |
 | --- | --- | --- |
 | [claude-mem](https://github.com/thedotmack/claude-mem) | observations a second model writes from tool activity | Node, Bun, uv, a background worker |

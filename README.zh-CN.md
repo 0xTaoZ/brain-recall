@@ -48,6 +48,11 @@ brain-recall search "容器为什么重启" -c
 
 大多数代理记忆系统在对话和存储之间放了一个模型，由它决定留下什么、怎么写下来。`brain-recall` 留下对话本身，然后搜索它。
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/compare.zh.dark.svg">
+  <img src="docs/compare.zh.svg" alt="给代理记忆的两种做法：模型记忆把对话改写成事实；brain-recall 原文索引" width="760">
+</picture>
+
 | | 存的是什么 | 运行需要 |
 | --- | --- | --- |
 | [claude-mem](https://github.com/thedotmack/claude-mem) | 第二个模型根据工具活动写下的观察 | Node、Bun、uv、后台 worker |

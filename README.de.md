@@ -61,6 +61,11 @@ Die meisten Agenten-Gedächtnissysteme setzen ein Modell zwischen Gespräch und
 Speicher: Es entscheidet, was behalten wird, und schreibt es auf.
 `brain-recall` behält das Gespräch selbst und durchsucht es.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/compare.de.dark.svg">
+  <img src="docs/compare.de.svg" alt="Zwei Wege zum Agenten-Gedächtnis: modellbasiert schreibt Gespräche in Fakten um; brain-recall indexiert sie im Wortlaut" width="760">
+</picture>
+
 | | Was gespeichert wird | Was zum Betrieb nötig ist |
 | --- | --- | --- |
 | [claude-mem](https://github.com/thedotmack/claude-mem) | Beobachtungen, die ein zweites Modell aus der Tool-Aktivität schreibt | Node, Bun, uv, ein Hintergrundprozess |

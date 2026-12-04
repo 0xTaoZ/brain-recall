@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="340" viewBox="0 0 760 340" role="img" aria-label="Two ways to give an agent memory">
+<title>Two ways to give an agent memory</title>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Helvetica, Arial, sans-serif; fill: #191919; } .muted { fill: #666666; } .grid { stroke: #e6e6e6; } .base { stroke: #9c9c9c; } .ours { fill: #257de0; } .other { fill: #c4c4c4; }</style><style>.box { fill: none; stroke: #c4c4c4; stroke-width: 1.5; } .boxus { fill: none; stroke: #257de0; stroke-width: 2; } .arrow { stroke: #9c9c9c; stroke-width: 1.5; } .arrowus { stroke: #257de0; stroke-width: 2; } .head { fill: #9c9c9c; } .headus { fill: #257de0; }</style>
+<text x="0" y="24" font-size="17" font-weight="600">Two ways to give an agent memory</text>
+<text x="0" y="64" font-size="14">Typical agent memory: Mem0, claude-mem, Hindsight</text>
+<rect x="1" y="78" width="126" height="54" rx="8" class="box"/>
+<text x="64.0" y="110.0" font-size="13" text-anchor="middle">Conversation</text>
+<line x1="131" x2="151" y1="105.0" y2="105.0" class="arrow"/>
+<path d="M157 105.0 l-7 -4 v8 z" class="head"/>
+<rect x="159" y="78" width="126" height="54" rx="8" class="box"/>
+<text x="222.0" y="102.0" font-size="13" text-anchor="middle">An LLM rewrites</text>
+<text x="222.0" y="118.0" font-size="11" text-anchor="middle" class="muted">it into facts</text>
+<line x1="289" x2="309" y1="105.0" y2="105.0" class="arrow"/>
+<path d="M315 105.0 l-7 -4 v8 z" class="head"/>
+<rect x="317" y="78" width="126" height="54" rx="8" class="box"/>
+<text x="380.0" y="110.0" font-size="13" text-anchor="middle">Fact store</text>
+<line x1="447" x2="467" y1="105.0" y2="105.0" class="arrow"/>
+<path d="M473 105.0 l-7 -4 v8 z" class="head"/>
+<rect x="475" y="78" width="126" height="54" rx="8" class="box"/>
+<text x="538.0" y="110.0" font-size="13" text-anchor="middle">Search</text>
+<line x1="605" x2="625" y1="105.0" y2="105.0" class="arrow"/>
+<path d="M631 105.0 l-7 -4 v8 z" class="head"/>
+<rect x="633" y="78" width="126" height="54" rx="8" class="box"/>
+<text x="696.0" y="102.0" font-size="13" text-anchor="middle">A summary,</text>
+<text x="696.0" y="118.0" font-size="11" text-anchor="middle" class="muted">detail may be gone</text>
+<text x="0" y="156" font-size="12" class="muted">Needs a model call per session, an API key, often a server or worker. History from before install is not in it.</text>
+<text x="0" y="204" font-size="14" font-weight="600">brain-recall: Raw-RAG</text>
+<rect x="1" y="218" width="126" height="54" rx="8" class="boxus"/>
+<text x="64.0" y="250.0" font-size="13" text-anchor="middle">Conversation</text>
+<line x1="131" x2="151" y1="245.0" y2="245.0" class="arrowus"/>
+<path d="M157 245.0 l-7 -4 v8 z" class="headus"/>
+<rect x="159" y="218" width="126" height="54" rx="8" class="boxus"/>
+<text x="222.0" y="242.0" font-size="13" text-anchor="middle">Secrets</text>
+<text x="222.0" y="258.0" font-size="11" text-anchor="middle" class="muted">redacted</text>
+<line x1="289" x2="309" y1="245.0" y2="245.0" class="arrowus"/>
+<path d="M315 245.0 l-7 -4 v8 z" class="headus"/>
+<rect x="317" y="218" width="126" height="54" rx="8" class="boxus"/>
+<text x="380.0" y="242.0" font-size="13" text-anchor="middle">Verbatim index</text>
+<text x="380.0" y="258.0" font-size="11" text-anchor="middle" class="muted">SQLite FTS5 trigram</text>
+<line x1="447" x2="467" y1="245.0" y2="245.0" class="arrowus"/>
+<path d="M473 245.0 l-7 -4 v8 z" class="headus"/>
+<rect x="475" y="218" width="126" height="54" rx="8" class="boxus"/>
+<text x="538.0" y="242.0" font-size="13" text-anchor="middle">Search</text>
+<text x="538.0" y="258.0" font-size="11" text-anchor="middle" class="muted">under 1 ms</text>
+<line x1="605" x2="625" y1="245.0" y2="245.0" class="arrowus"/>
+<path d="M631 245.0 l-7 -4 v8 z" class="headus"/>
+<rect x="633" y="218" width="126" height="54" rx="8" class="boxus"/>
+<text x="696.0" y="242.0" font-size="13" text-anchor="middle">Exact text</text>
+<text x="696.0" y="258.0" font-size="11" text-anchor="middle" class="muted">+ file:line</text>
+<text x="0" y="296" font-size="12" class="muted">Needs the Python standard library. Zero LLM calls, nothing leaves the machine, all existing history searchable.</text>
+<text x="0" y="330" font-size="11" class="muted">Raw-RAG (arXiv 2610.30755): retrieval over raw history beat 12 memory systems in 6 of 7 scenarios.</text>
+</svg>
