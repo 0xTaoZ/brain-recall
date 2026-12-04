@@ -1,6 +1,7 @@
 """brain-recall: search everything your coding agents have already discussed.
 
-    brain-recall ingest                 index new lines from Claude Code and Codex logs
+    brain-recall detect                 list the session logs and memory files found here
+    brain-recall ingest                 index new log lines and changed memory files
     brain-recall search "CSP nonce"     ranked hits with file:line provenance
     brain-recall stats                  index size, sessions, redaction counts
     brain-recall forget <session-id>    remove a session and never index it again
@@ -17,7 +18,7 @@ import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import store
+from . import memories, store
 from .domains import DomainMap
 from .parsers import SOURCES, windows
 from .redact import redact
@@ -109,8 +110,67 @@ def cmd_ingest(cfg: dict, args) -> int:
             totals["files"] += 1
             totals["messages"] += len(rows)
             totals["bytes"] += end - offset
+    if not args.no_memory and not args.agent:
+        totals["memory_files"] = ingest_memories(conn, cfg, domains, skip, totals)
     totals["seconds"] = round(time.perf_counter() - started, 2)
     print(json.dumps(totals))
+    return 0
+
+
+def ingest_memories(conn, cfg: dict, domains: DomainMap, skip: set[str], totals: dict) -> int:
+    """Re-index memory files that changed since the last run; drop ones that disappeared."""
+    found = memories.detect(cfg.get("memory_stores"))
+    live = {str(m.path) for m in found}
+    for (path,) in conn.execute("SELECT path FROM files WHERE agent LIKE '%-memory' OR agent LIKE '%-rules'").fetchall():
+        if path not in live:
+            store.drop_file(conn, path)
+    changed = 0
+    for m in found:
+        key = str(m.path)
+        prev = store.file_state(conn, key)
+        if prev and prev[1] == m.size and prev[2].get("mtime") == m.mtime:
+            continue
+        store.drop_file(conn, key)
+        sid = memories.session_id(m)
+        if sid in skip:
+            continue
+        text, report = redact(m.path.read_text(errors="replace"))
+        totals["redactions"] += report.total
+        cwd = str(m.path.parent)
+        domain = domains.domain_for(cwd)
+        rows = [(m.label, sid, cwd, domain, memories.iso(m.mtime), "memory", key, line, part,
+                 report.total if n == 0 else 0)
+                for n, (line, part) in enumerate(memories.chunks(text))]
+        conn.executemany(
+            "INSERT INTO messages(agent, session, cwd, domain, ts, role, path, line, text, redactions) "
+            "VALUES (?,?,?,?,?,?,?,?,?,?)", rows)
+        store.save_file_state(conn, key, m.label, m.size, m.size, {"mtime": m.mtime})
+        conn.commit()
+        changed += 1
+        totals["messages"] += len(rows)
+        totals["bytes"] += m.size
+    conn.commit()
+    return changed
+
+
+def cmd_detect(cfg: dict, args) -> int:
+    """What this machine has: session logs per agent and memory files per store."""
+    report = {"session_logs": {}, "memory_stores": {}}
+    for agent, (root, pattern, _parser) in SOURCES.items():
+        if root.is_dir():
+            logs = _unique_logs(root, pattern)
+            report["session_logs"][agent] = {"root": str(root), "sessions": len(logs),
+                                             "mb": round(sum(s for _, s in logs) / 1e6, 1)}
+    for m in memories.detect(cfg.get("memory_stores")):
+        entry = report["memory_stores"].setdefault(m.label, {"files": 0, "kb": 0, "folders": set()})
+        entry["files"] += 1
+        entry["kb"] += m.size / 1000
+        entry["folders"].add(str(m.path.parent))
+    for entry in report["memory_stores"].values():
+        entry["kb"] = round(entry["kb"])
+        folders = sorted(entry.pop("folders"))
+        entry["folders"] = folders[:5] + ([f"… {len(folders) - 5} more"] if len(folders) > 5 else [])
+    print(json.dumps(report, indent=1, ensure_ascii=False))
     return 0
 
 
@@ -128,7 +188,7 @@ def cmd_search(cfg: dict, args) -> int:
     conn = open_db(cfg)
     hits = store.search(conn, " ".join(args.query), limit=args.limit, agent=args.agent,
                         domains=_domains_for(cfg, args), project=args.project, since=args.since,
-                        roles=None if args.tools else ["user", "assistant"])
+                        roles=None if args.tools else ["user", "assistant", "memory"])
     if args.json:
         out = []
         for h in hits:
@@ -186,11 +246,13 @@ def main(argv: list[str] | None = None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     i = sub.add_parser("ingest", help="index new log lines")
-    i.add_argument("--agent", choices=sorted(SOURCES))
+    i.add_argument("--agent", choices=sorted(SOURCES), help="only this agent's session logs")
+    i.add_argument("--no-memory", action="store_true", help="skip memory files")
+    sub.add_parser("detect", help="list session logs and memory files on this machine")
     s = sub.add_parser("search", help="search past sessions")
     s.add_argument("query", nargs="+")
     s.add_argument("-n", "--limit", type=int, default=8)
-    s.add_argument("--agent", choices=sorted(SOURCES))
+    s.add_argument("--agent", help="claude, codex, or a memory store such as codex-memory")
     s.add_argument("--domain", action="append", help="limit to domain (repeatable)")
     s.add_argument("--all-domains", action="store_true", help="include private domains")
     s.add_argument("--project", help="substring of the session working directory")
@@ -204,7 +266,7 @@ def main(argv: list[str] | None = None) -> int:
     f.add_argument("session")
     args = p.parse_args(argv)
     cfg = load_config()
-    return {"ingest": cmd_ingest, "search": cmd_search, "stats": cmd_stats,
+    return {"ingest": cmd_ingest, "detect": cmd_detect, "search": cmd_search, "stats": cmd_stats,
             "forget": cmd_forget}[args.cmd](cfg, args)
 
 

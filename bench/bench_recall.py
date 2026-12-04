@@ -100,10 +100,10 @@ def contains(text: str, gold_any: list[list[str]]) -> bool:
     return any(all(g.lower() in low for g in group) for group in gold_any)
 
 
-def bench_coverage(conn, questions, curated, domains, ks=(1, 3, 8)):
+def bench_coverage(conn, questions, curated, domains, ks=(1, 3, 8), roles=("user", "assistant")):
     rows = []
     for q in questions:
-        hits = store.search(conn, q["query"], limit=max(ks), domains=domains, roles=["user", "assistant"])
+        hits = store.search(conn, q["query"], limit=max(ks), domains=domains, roles=list(roles))
         first = next((i for i, h in enumerate(hits) if contains(h.text, q["gold_any"])), None)
         rows.append({"id": q["id"], "category": q["category"], "curated": contains(curated, q["gold_any"]),
                      "rank": None if first is None else first + 1})
@@ -160,6 +160,11 @@ def main():
     if questions["questions"]:
         report["coverage"] = bench_coverage(conn, questions["questions"], curated_text(Path(a.brain)),
                                             None if questions.get("all_domains") else domains)
+        # Same questions with every agent's memory files searchable too (role "memory").
+        with_memory = bench_coverage(conn, questions["questions"], curated_text(Path(a.brain)),
+                                     None if questions.get("all_domains") else domains,
+                                     roles=("user", "assistant", "memory"))
+        report["coverage_with_memory_files"] = {k: v for k, v in with_memory.items() if k not in ("rows", "by_category")}
     if questions.get("isolation_probes"):
         report["isolation"] = bench_isolation(conn, questions["isolation_probes"], a.private)
     text = json.dumps(report, indent=1, ensure_ascii=False)

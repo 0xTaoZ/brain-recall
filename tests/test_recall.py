@@ -135,3 +135,37 @@ class StoreTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MemoryStoreTests(unittest.TestCase):
+    def test_detect_dedupes_symlinks_and_skips_tool_folders(self):
+        from shared_brain import memories
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            shared = root / "brain/memory"
+            shared.mkdir(parents=True)
+            (shared / "fact.md").write_text("reply in Chinese\n")
+            for proj in ("a", "b"):
+                (root / "projects" / proj).mkdir(parents=True)
+                (root / "projects" / proj / "memory").symlink_to(shared)
+            (root / "codex/.git").mkdir(parents=True)
+            (root / "codex/.git/HEAD.md").write_text("ref\n")
+            (root / "codex/MEMORY.md").write_text("pin node 24\n")
+            saved = memories.DEFAULT_STORES
+            memories.DEFAULT_STORES = [("claude-memory", root / "projects", "*/memory/**/*.md"),
+                                       ("codex-memory", root / "codex", "**/*.md")]
+            try:
+                found = memories.detect()
+            finally:
+                memories.DEFAULT_STORES = saved
+            self.assertEqual([(m.label, m.path.name) for m in found],
+                             [("claude-memory", "fact.md"), ("codex-memory", "MEMORY.md")])
+
+    def test_chunks_keep_line_numbers(self):
+        from shared_brain.memories import chunks
+        text = "\n".join(f"line {i} " + "x" * 90 for i in range(1, 61))
+        parts = chunks(text, size=1000)
+        self.assertEqual(parts[0][0], 1)
+        self.assertTrue(all(len(t) <= 1100 for _, t in parts))
+        first_of_second = parts[1][1].splitlines()[0]
+        self.assertTrue(first_of_second.startswith(f"line {parts[1][0]} "))
