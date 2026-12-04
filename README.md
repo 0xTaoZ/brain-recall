@@ -1,7 +1,13 @@
 # shared-brain
 
+English · [简体中文](README.zh-CN.md)
+
 **One memory for every coding agent you run.** Curated rules up front, every
 past session searchable, secrets never indexed.
+
+> **+34.5 points.** On 29 questions about our own past work, curated memory
+> alone answered 58.6 %. Adding a sub-millisecond search over raw session
+> history raised that to **93.1 %**, at zero extra tokens per session.
 
 Claude Code, Codex and friends each keep their own notes and forget the rest.
 `shared-brain` gives all of them the same brain: a small reviewed rule layer
@@ -30,8 +36,20 @@ $ brain-recall search "Exited 137" -c
 | Benign look-alikes wrongly redacted | **0 / 1,400** |
 | Private-domain hits leaked into default search | **0** |
 
-Zero dependencies: Python 3.11+ standard library and SQLite FTS5. About 1,000
-lines including tests and the benchmark.
+Zero dependencies: Python 3.11+ standard library and SQLite FTS5. 700 lines
+of library code; about 1,070 with tests and the benchmark.
+
+**What these numbers mean in practice**
+
+- **Searching your whole history costs less than a keystroke.** 0.78 ms is
+  about 1/20 of one display frame; the agent pays one shell call, not a model
+  call, and nothing is loaded until it asks.
+- **Re-indexing everything takes 5 seconds**, so there is no stale cache to
+  manage: rebuild after any parser change. Incremental ingest is faster still.
+- **Two months of agent work fits in 48 MB.** Dropping tool output, injected
+  system text and replayed summaries keeps only what was said and decided.
+- **Safe to point at real logs.** Not one planted credential reached the
+  index, and not one UUID, git SHA or hash was mangled on the way.
 
 ---
 
