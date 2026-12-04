@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.0xTaoZ/brain-recall",
+  "title": "brain-recall",
+  "description": "Local, zero-LLM full-text search over coding-agent sessions and memory files.",
+  "repository": {
+    "url": "https://github.com/0xTaoZ/brain-recall",
+    "source": "github"
+  },
+  "version": "0.3.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "brain-recall",
+      "version": "0.3.0",
+      "runtimeHint": "uvx",
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ],
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

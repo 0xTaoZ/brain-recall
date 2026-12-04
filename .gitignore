@@ -2,3 +2,6 @@
 bench/results.local*
 __pycache__/
 *.sqlite*
+dist/
+build/
+*.egg-info/

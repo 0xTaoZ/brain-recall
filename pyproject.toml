@@ -2,9 +2,41 @@
 name = "brain-recall"
 version = "0.3.0"
 description = "Long memory, short context: redacted search over every coding agent's past sessions and memory files"
+readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Haitao Zheng" }]
+keywords = [
+  "mcp",
+  "mcp-server",
+  "agent-memory",
+  "claude-code",
+  "codex",
+  "cursor",
+  "rag",
+  "fts5",
+  "sqlite",
+]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries",
+  "Topic :: Text Processing :: Indexing",
+]
 dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/0xTaoZ/brain-recall"
+Repository = "https://github.com/0xTaoZ/brain-recall"
+Issues = "https://github.com/0xTaoZ/brain-recall/issues"
 
 [project.scripts]
 brain-recall = "brain_recall.cli:main"

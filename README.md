@@ -421,3 +421,5 @@ tests/                        python3 -I -m unittest discover -s tests
 ## License
 
 MIT
+
+<!-- mcp-name: io.github.0xTaoZ/brain-recall -->
