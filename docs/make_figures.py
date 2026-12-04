@@ -78,9 +78,9 @@ TEXT = {
                      "brain-recall, top 3 hits"],
         "ctx_note": "292 real sessions, 18 questions whose evidence recall returns. Tokens estimated. bench/bench_context.py",
         "cov_title": "Questions about past work that the agent can answer",
-        "cov_sub": "Share of 29 questions whose evidence reaches the agent (Raw-RAG coverage).",
-        "cov_rows": ["Curated memory only", "Search over session logs", "Search over logs + memory files",
-                     "brain-recall (curated + search)"],
+        "cov_sub": "Share of 29 questions whose evidence reaches the agent. Own memory = CLAUDE.md + auto-memory.",
+        "cov_rows": ["Claude Code's own memory", "Search over session logs", "Search over logs + memory files",
+                     "Claude Code + brain-recall"],
         "cov_note": "One person's history, questions written by the authors: a smoke test, not a leaderboard. bench/bench_recall.py",
     },
     "zh": {
@@ -89,8 +89,8 @@ TEXT = {
         "ctx_rows": ["把全部历史塞进提示词", "重读答案所在的会话", "brain-recall，前 8 条", "brain-recall，前 3 条"],
         "ctx_note": "292 个真实会话，18 个 recall 能取回证据的问题；token 为估算。bench/bench_context.py",
         "cov_title": "代理能回答的过往工作问题",
-        "cov_sub": "29 个问题中，回答所需证据能到达代理面前的比例（Raw-RAG 覆盖率）。",
-        "cov_rows": ["只靠精选记忆", "搜索会话日志", "搜索日志 + 记忆文件", "brain-recall（精选 + 搜索）"],
+        "cov_sub": "29 个问题中，回答所需证据能到达代理面前的比例。自带记忆 = CLAUDE.md + 自动记忆。",
+        "cov_rows": ["Claude Code 自带记忆", "只搜会话日志", "搜日志 + 记忆文件", "Claude Code + brain-recall"],
         "cov_note": "一个人的历史、作者自己出题：冒烟测试，不是排行榜。bench/bench_recall.py",
     },
 }

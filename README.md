@@ -4,26 +4,28 @@ English · [简体中文](README.zh-CN.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue) ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue) ![Dependencies: none](https://img.shields.io/badge/dependencies-none-brightgreen) ![No LLM calls](https://img.shields.io/badge/LLM%20calls-0-brightgreen) [![Raw-RAG](https://img.shields.io/badge/built%20on-Raw--RAG-orange)](https://arxiv.org/abs/2610.30755)
 
-**Long memory, short context.** `brain-recall` gives Claude Code, Codex and
-your other coding agents one shared memory: every past session and every
-memory file they already keep, searchable in under a millisecond, returned
-about 2,000 tokens at a time.
+**Claude Code forgets every session. `brain-recall` gives it all of them back.**
+
+Claude Code already saves every conversation to disk, but each new session
+starts blank. `--resume` reloads one whole session; auto-memory keeps only
+what the model chose to write down. `brain-recall` searches *all* your past
+sessions, and every memory file your agents keep, and hands Claude the exact
+passage it needs in under a millisecond, about 2,000 tokens at a time.
 
 It works like the brain's hippocampus: it does not rewrite your memories, it
 keeps an index of where each one lives and brings back the original when it
-is needed.
+is needed. Codex, Gemini CLI and other agents can share the same index.
 
-| Measured on one real history (305 sessions + 130 memory files, 669 MB) | |
-| --- | --- |
-| **Questions about past work answered** | **96.6 %** (curated memory alone: 58.6 %) |
-| Context needed to get the evidence | **~2k tokens**, vs 56k to re-read the session and 2.3M for all history |
-| Search latency | **0.95 ms** p50 |
-| Planted secrets that reached the index | **0 / 500** |
-| LLM calls, servers, API keys | **0** |
+| Claude Code on one real history (305 sessions, 669 MB) | Claude Code alone<br><sub>CLAUDE.md + auto-memory</sub> | **+ brain-recall** |
+| --- | :---: | :---: |
+| Questions about past work it can answer | 17 of 29 | **28 of 29** |
+| Context to bring back one answer | ~56,000 tokens (resume the session) | **~2,000 tokens** |
+| Works on sessions from before you installed it | — | **yes, all of them** |
+| LLM calls, servers, data leaving your machine | — | **none** |
 
 ```bash
 git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
-brain-recall init          # finds your agents' logs and old memories, builds the shared brain, indexes it all
+brain-recall init          # finds your sessions and old memories, indexes them, tells Claude how to search
 brain-recall search "why did the container restart" -c
 ```
 
@@ -43,7 +45,7 @@ the raw history and nothing else.
   <img src="docs/coverage.svg" alt="Coverage: curated memory only 58.6 %, search over logs 69.0 %, logs + memory files 79.3 %, brain-recall 96.6 %" width="760">
 </picture>
 
-<sub>Contents: [How it compares](#how-it-compares) · [How it works](#how-it-works) · [Long context](#does-this-fix-long-context) · [One agent or many](#one-agent-or-many) · [Old memories](#bring-your-old-memories) · [Why two layers](#why-two-layers) · [Setup](#setup) · [Benchmarks](#benchmarks) · [In short](#in-short)</sub>
+<sub>Contents: [How it compares](#how-it-compares) · [How it works](#how-it-works) · [Long context](#does-this-fix-long-context) · [One agent or many](#one-agent-or-many) · [At work](#using-it-at-work) · [Old memories](#bring-your-old-memories) · [Why two layers](#why-two-layers) · [Setup](#setup) · [Benchmarks](#benchmarks) · [In short](#in-short)</sub>
 
 ## How it compares
 
@@ -127,6 +129,28 @@ asking you or redoing the work.
 index. A bug Codex fixed on Monday shows up when Claude Code hits it on
 Friday, with the session it came from. Domains keep work apart: a private
 domain such as `security` stays out of results unless asked for.
+
+## Using it at work
+
+`brain-recall` was built to be safe to run on a work laptop:
+
+- **Nothing leaves the machine.** No model calls, no network, no server. The
+  index is a SQLite file next to the logs Claude Code already writes.
+- **Secrets never reach the index.** Credentials are removed before indexing;
+  0 of 500 planted secrets in ten formats got through, and 0 of 1,400 look-alike
+  strings (UUIDs, hashes, git SHAs) were altered.
+- **Work stays separated.** Sessions are tagged by project area; private areas
+  (a client, security work) stay out of results unless asked for, and
+  `forget` deletes a session for good.
+- **Answers are auditable.** Every hit cites the session file and line it came
+  from, so a reviewer can check what the agent relied on.
+- **Teams share rules, not transcripts.** Keep the rule layer from
+  `template/` in a team git repository so every developer's agent loads the
+  same conventions; each developer's session history stays on their own
+  machine.
+- **It pays for itself in context.** An agent that finds a past answer in
+  2,000 tokens instead of re-reading a 56,000-token session spends the rest of
+  its window on the task.
 
 ## Bring your old memories
 
@@ -317,7 +341,10 @@ python3 -I bench/bench_context.py --db ~/.cache/brain-recall/recall.sqlite \
   Tokens are estimated (ASCII / 4, one per CJK character).
 - Apple M6 Mac mini, macOS 27.2, Python 3.13.7, SQLite 3.50.4.
 
-**Read the numbers honestly.** 29 questions from one person's history,
+**Read the numbers honestly.** "Claude Code alone" means our own
+`CLAUDE.md` and auto-memory, which we maintain carefully (about 14,000 tokens
+loaded every session); a typical setup remembers less, so its gap would likely
+be larger, but we have not measured that. 29 questions from one person's history,
 written by the authors, is a smoke test, not a leaderboard; we do not compare
 accuracy with the systems above because they were measured on other
 benchmarks. The memory files include our curated rule layer, so part of the
@@ -352,11 +379,11 @@ tests/                        python3 -I -m unittest discover -s tests
   sessions and memory files they already have.
 - **How:** Raw-RAG style. Keep the original text, index it, retrieve on
   demand. No model rewrites anything, so nothing is lost at write time.
-- **Result on a real history:** 96.6 % of questions about past work
-  answered, about 2,000 tokens of context per question, 0.95 ms per search,
+- **Result on a real history:** Claude Code went from 17 to 28 of 29
+  questions about past work answered (58.6 % → 96.6 %), about 2,000 tokens of context per question, 0.95 ms per search,
   0 of 500 planted secrets indexed.
-- **Cost:** Python standard library, no LLM, no server, no API key. One
-  command to set up: `brain-recall init`.
+- **Cost:** Python standard library, no LLM, no server, no API key, nothing
+  leaves the machine. One command to set up: `brain-recall init`.
 
 ## License
 
