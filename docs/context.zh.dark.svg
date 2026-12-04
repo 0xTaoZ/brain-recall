@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="314" viewBox="0 0 760 314" role="img" aria-label="从过往工作中回答一个问题，需要多少上下文">
+<title>从过往工作中回答一个问题，需要多少上下文</title>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Helvetica, Arial, sans-serif; fill: #efefef; } .muted { fill: #9c9c9c; } .grid { stroke: #333333; } .base { stroke: #666666; } .ours { fill: #338ced; } .other { fill: #4d4d4d; }</style>
+<text x="0" y="24" font-size="17" font-weight="600">从过往工作中回答一个问题，需要多少上下文</text>
+<text x="0" y="46" font-size="13" class="muted">放进代理上下文的 tokens（中位数）。对数刻度：每条网格线相差 10 倍。</text>
+<line x1="250.0" x2="250.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="250.0" y="280" font-size="11" class="muted" text-anchor="middle">100</text>
+<line x1="330.0" x2="330.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="330.0" y="280" font-size="11" class="muted" text-anchor="middle">1k</text>
+<line x1="410.0" x2="410.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="410.0" y="280" font-size="11" class="muted" text-anchor="middle">10k</text>
+<line x1="490.0" x2="490.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="490.0" y="280" font-size="11" class="muted" text-anchor="middle">100k</text>
+<line x1="570.0" x2="570.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="570.0" y="280" font-size="11" class="muted" text-anchor="middle">1M</text>
+<line x1="650.0" x2="650.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="650.0" y="280" font-size="11" class="muted" text-anchor="middle">10M</text>
+<text x="238" y="98" font-size="13" text-anchor="end">把全部历史塞进提示词</text>
+<path d="M250 84 h345.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-345.4 z" class="other"/>
+<text x="607.4" y="98" font-size="13">2.33M</text>
+<text x="238" y="144" font-size="13" text-anchor="end">重读答案所在的会话</text>
+<path d="M250 130 h216.1 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-216.1 z" class="other"/>
+<text x="478.1" y="144" font-size="13">56,431</text>
+<text x="238" y="190" font-size="13" text-anchor="end" font-weight="600">brain-recall，前 8 条</text>
+<path d="M250 176 h99.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-99.2 z" class="ours"/>
+<text x="361.2" y="190" font-size="13" font-weight="600">1,952</text>
+<text x="238" y="236" font-size="13" text-anchor="end" font-weight="600">brain-recall，前 3 条</text>
+<path d="M250 222 h64.1 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-64.1 z" class="ours"/>
+<text x="326.1" y="236" font-size="13" font-weight="600">710</text>
+<line x1="250" x2="250" y1="72" y2="262" class="base" stroke-width="1"/>
+<text x="0" y="306" font-size="11" class="muted">292 个真实会话，18 个 recall 能取回证据的问题；token 为估算。bench/bench_context.py</text>
+</svg>

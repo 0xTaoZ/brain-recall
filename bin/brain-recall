@@ -1,4 +1,4 @@
 #!/bin/sh
 # Thin launcher: run the package from this checkout with an isolated interpreter.
 here="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
-PYTHONPATH="$here/src" exec python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from shared_brain.cli import main; raise SystemExit(main(sys.argv[1:]))' "$here/src" "$@"
+PYTHONPATH="$here/src" exec python3 -I -c 'import sys; sys.path.insert(0, sys.argv.pop(1)); from brain_recall.cli import main; raise SystemExit(main(sys.argv[1:]))' "$here/src" "$@"

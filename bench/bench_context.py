@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from shared_brain import store  # noqa: E402
+from brain_recall import store  # noqa: E402
 
 OVERLAP = 200
 

@@ -1,13 +1,13 @@
 [project]
-name = "shared-brain"
-version = "0.1.0"
-description = "One memory for every coding agent: curated rules plus redacted search over past sessions"
+name = "brain-recall"
+version = "0.2.0"
+description = "Long memory, short context: redacted search over every coding agent's past sessions and memory files"
 requires-python = ">=3.11"
 license = "MIT"
 dependencies = []
 
 [project.scripts]
-brain-recall = "shared_brain.cli:main"
+brain-recall = "brain_recall.cli:main"
 
 [build-system]
 requires = ["setuptools>=69"]

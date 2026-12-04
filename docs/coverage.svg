@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="314" viewBox="0 0 760 314" role="img" aria-label="Questions about past work that the agent can answer">
+<title>Questions about past work that the agent can answer</title>
+<style>text { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans SC', Helvetica, Arial, sans-serif; fill: #191919; } .muted { fill: #666666; } .grid { stroke: #e6e6e6; } .base { stroke: #9c9c9c; } .ours { fill: #257de0; } .other { fill: #c4c4c4; }</style>
+<text x="0" y="24" font-size="17" font-weight="600">Questions about past work that the agent can answer</text>
+<text x="0" y="46" font-size="13" class="muted">Share of 29 questions whose evidence reaches the agent (Raw-RAG coverage).</text>
+<line x1="250.0" x2="250.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="250.0" y="280" font-size="11" class="muted" text-anchor="middle">0</text>
+<line x1="350.0" x2="350.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="350.0" y="280" font-size="11" class="muted" text-anchor="middle">25 %</text>
+<line x1="450.0" x2="450.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="450.0" y="280" font-size="11" class="muted" text-anchor="middle">50 %</text>
+<line x1="550.0" x2="550.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="550.0" y="280" font-size="11" class="muted" text-anchor="middle">75 %</text>
+<line x1="650.0" x2="650.0" y1="72" y2="262" class="grid" stroke-width="1"/>
+<text x="650.0" y="280" font-size="11" class="muted" text-anchor="middle">100 %</text>
+<text x="238" y="98" font-size="13" text-anchor="end">Curated memory only</text>
+<path d="M250 84 h230.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-230.4 z" class="other"/>
+<text x="492.4" y="98" font-size="13">58.6 %</text>
+<text x="238" y="144" font-size="13" text-anchor="end">Search over session logs</text>
+<path d="M250 130 h272.0 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-272.0 z" class="other"/>
+<text x="534.0" y="144" font-size="13">69.0 %</text>
+<text x="238" y="190" font-size="13" text-anchor="end">Search over logs + memory files</text>
+<path d="M250 176 h313.2 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-313.2 z" class="other"/>
+<text x="575.2" y="190" font-size="13">79.3 %</text>
+<text x="238" y="236" font-size="13" text-anchor="end" font-weight="600">brain-recall (curated + search)</text>
+<path d="M250 222 h382.4 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-382.4 z" class="ours"/>
+<text x="644.4" y="236" font-size="13" font-weight="600">96.6 %</text>
+<line x1="250" x2="250" y1="72" y2="262" class="base" stroke-width="1"/>
+<text x="0" y="306" font-size="11" class="muted">One person&#x27;s history, questions written by the authors: a smoke test, not a leaderboard. bench/bench_recall.py</text>
+</svg>

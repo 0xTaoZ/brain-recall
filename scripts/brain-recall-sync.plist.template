@@ -2,13 +2,13 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <!-- Hourly: brain-recall ingest + git snapshot of the shared brain notes (macOS launchd).
      Replace __REPO__ and __BRAIN__, then:
-       cp scripts/shared-brain-sync.plist.template ~/Library/LaunchAgents/dev.shared-brain.sync.plist
-       launchctl load ~/Library/LaunchAgents/dev.shared-brain.sync.plist
+       cp scripts/brain-recall-sync.plist.template ~/Library/LaunchAgents/dev.brain-recall.sync.plist
+       launchctl load ~/Library/LaunchAgents/dev.brain-recall.sync.plist
      Remove:
-       launchctl unload ~/Library/LaunchAgents/dev.shared-brain.sync.plist && rm ~/Library/LaunchAgents/dev.shared-brain.sync.plist -->
+       launchctl unload ~/Library/LaunchAgents/dev.brain-recall.sync.plist && rm ~/Library/LaunchAgents/dev.brain-recall.sync.plist -->
 <plist version="1.0">
 <dict>
-  <key>Label</key><string>dev.shared-brain.sync</string>
+  <key>Label</key><string>dev.brain-recall.sync</string>
   <key>ProgramArguments</key>
   <array><string>__REPO__/scripts/brain-sync.sh</string></array>
   <key>EnvironmentVariables</key>
@@ -20,7 +20,7 @@
   <key>RunAtLoad</key><true/>
   <key>ProcessType</key><string>Background</string>
   <key>LowPriorityIO</key><true/>
-  <key>StandardOutPath</key><string>/tmp/shared-brain-sync.log</string>
-  <key>StandardErrorPath</key><string>/tmp/shared-brain-sync.log</string>
+  <key>StandardOutPath</key><string>/tmp/brain-recall-sync.log</string>
+  <key>StandardErrorPath</key><string>/tmp/brain-recall-sync.log</string>
 </dict>
 </plist>

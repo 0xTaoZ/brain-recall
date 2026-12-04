@@ -6,9 +6,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from shared_brain import store  # noqa: E402
-from shared_brain.parsers import parse_claude, parse_codex  # noqa: E402
-from shared_brain.redact import redact  # noqa: E402
+from brain_recall import store  # noqa: E402
+from brain_recall.parsers import parse_claude, parse_codex  # noqa: E402
+from brain_recall.redact import redact  # noqa: E402
 
 # Canary secrets: realistic shapes, never valid credentials.
 CANARIES = {
@@ -139,7 +139,7 @@ if __name__ == "__main__":
 
 class MemoryStoreTests(unittest.TestCase):
     def test_detect_dedupes_symlinks_and_skips_tool_folders(self):
-        from shared_brain import memories
+        from brain_recall import memories
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
             shared = root / "brain/memory"
@@ -162,10 +162,39 @@ class MemoryStoreTests(unittest.TestCase):
                              [("claude-memory", "fact.md"), ("codex-memory", "MEMORY.md")])
 
     def test_chunks_keep_line_numbers(self):
-        from shared_brain.memories import chunks
+        from brain_recall.memories import chunks
         text = "\n".join(f"line {i} " + "x" * 90 for i in range(1, 61))
         parts = chunks(text, size=1000)
         self.assertEqual(parts[0][0], 1)
         self.assertTrue(all(len(t) <= 1100 for _, t in parts))
         first_of_second = parts[1][1].splitlines()[0]
         self.assertTrue(first_of_second.startswith(f"line {parts[1][0]} "))
+
+
+class InitTests(unittest.TestCase):
+    def test_init_builds_brain_inbox_and_respects_answers(self):
+        from brain_recall import init, memories
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "codex/memories").mkdir(parents=True)
+            (root / "codex/memories/MEMORY.md").write_text("## Deploy\n- Never deploy on Fridays without approval\n")
+            (root / "codex/AGENTS.md").write_text("# rules\n")
+            (root / "claude").mkdir()
+            (root / "claude/CLAUDE.md").write_text("# rules\n")
+            saved = memories.DEFAULT_STORES
+            memories.DEFAULT_STORES = [("codex-memory", root / "codex/memories", "**/*.md"),
+                                       ("codex-rules", root / "codex", "AGENTS.md"),
+                                       ("claude-rules", root / "claude", "CLAUDE.md")]
+            answers = iter(["n", "y"])
+            try:
+                report = init.run(root / "brain", root / "config.toml", str(root / "db.sqlite"),
+                                  yes=False, dry_run=False, ask=lambda _: next(answers), say=lambda *_: None)
+            finally:
+                memories.DEFAULT_STORES = saved
+            self.assertTrue((root / "brain/AGENTS.md").exists())
+            inbox = (root / "brain/inbox/old-memories.md").read_text()
+            self.assertIn("- [ ] Deploy", inbox)
+            self.assertNotIn("brain-recall search", (root / "claude/CLAUDE.md").read_text())
+            self.assertIn("brain-recall search", (root / "codex/AGENTS.md").read_text())
+            self.assertEqual(report["entry_files_updated"], [str((root / "codex/AGENTS.md").resolve())])
+            self.assertTrue((root / "config.toml").exists())

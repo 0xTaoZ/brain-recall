@@ -36,8 +36,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from shared_brain import store  # noqa: E402
-from shared_brain.redact import redact  # noqa: E402
+from brain_recall import store  # noqa: E402
+from brain_recall.redact import redact  # noqa: E402
 from test_recall import CANARIES  # noqa: E402
 
 
