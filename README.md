@@ -29,12 +29,12 @@ Use it with one agent, across several models, or across a whole team.
 | LLM calls, servers, data leaving your machine | — | **none** |
 
 ```bash
-git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
+pip install brain-recall   # or: uv tool install brain-recall
 brain-recall init          # finds every agent's sessions and memories, builds the shared brain, indexes it
 brain-recall search "why did the container restart" -c
 ```
 
-In Cursor, Claude Desktop or any MCP client: [`brain-recall mcp`](#use-it-as-an-mcp-server).
+In Cursor, Claude Desktop or any MCP client: `uvx brain-recall mcp` ([details](#use-it-as-an-mcp-server)).
 Want a Mac desktop group chat for multi-agent work with `brain-recall` and cross-vendor quota failover built in? See [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms).
 
 <p align="center"><img src="docs/demo.svg" alt="brain-recall detect and search in a terminal" width="820"></p>
@@ -270,10 +270,16 @@ flowchart LR
 Requires Python 3.11+ on macOS or Linux.
 
 ```bash
-git clone https://github.com/0xTaoZ/brain-recall && cd brain-recall
-ln -s "$PWD/bin/brain-recall" ~/.local/bin/brain-recall
+pip install brain-recall                 # or: uv tool install brain-recall
 brain-recall init --dry-run              # see what it would do
 brain-recall init                        # do it
+```
+
+Or install from source:
+
+```bash
+git clone https://github.com/0xTaoZ/brain-recall && cd brain-recall
+ln -s "$PWD/bin/brain-recall" ~/.local/bin/brain-recall
 ```
 
 `init` offers to append this note to each agent's entry file
@@ -325,17 +331,19 @@ the standard library, two read-only tools (`recall_search`, `recall_stats`),
 private domains excluded unless named.
 
 ```bash
-claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
-codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+claude mcp add --scope user brain-recall -- uvx brain-recall mcp
+codex mcp add brain-recall -- uvx brain-recall mcp
 ```
 
 Cursor, Claude Desktop and others take the same command in their MCP settings:
 
 ```json
-{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+{ "mcpServers": { "brain-recall": { "command": "uvx", "args": ["brain-recall", "mcp"] } } }
 ```
 
-Use the absolute path: desktop apps often start without `~/.local/bin` on `PATH`.
+If you installed from source instead of PyPI, point `"command"` at the absolute
+path to `bin/brain-recall` (desktop apps often start without `~/.local/bin` on
+`PATH`).
 
 ## Benchmarks
 
