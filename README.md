@@ -345,6 +345,10 @@ If you installed from source instead of PyPI, point `"command"` at the absolute
 path to `bin/brain-recall` (desktop apps often start without `~/.local/bin` on
 `PATH`).
 
+[![brain-recall MCP server](https://glama.ai/mcp/servers/0xTaoZ/brain-recall/badge)](https://glama.ai/mcp/servers/0xTaoZ/brain-recall)
+
+Browse tools, check the quality score, or test the server online on the [Glama MCP directory](https://glama.ai/mcp/servers/0xTaoZ/brain-recall).
+
 ## Benchmarks
 
 ```bash
