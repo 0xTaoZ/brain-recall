@@ -31,10 +31,16 @@ hinweg oder im ganzen Team.
 | LLM-Aufrufe, Server, Daten, die den Rechner verlassen | — | **keine** |
 
 ```bash
-git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
+pip install brain-recall   # oder: uv tool install brain-recall
 brain-recall init          # findet Sitzungen und Gedächtnisse aller Agenten, baut das gemeinsame Gehirn, indexiert alles
 brain-recall search "warum ist der Container neu gestartet" -c
 ```
+
+**Am einfachsten: lass deinen Coding-Agent es selbst einrichten.** Füge das in Claude Code, Codex oder Cursor ein:
+
+> Installiere `brain-recall` (`pip install brain-recall` oder `uv tool install brain-recall`), führe `brain-recall detect` aus, um lokale Sitzungsprotokolle und Gedächtnisdateien anzuzeigen, und führe dann `brain-recall init` aus (frage vor dem Bearbeiten meiner Einstiegsdateien).
+
+In Cursor, Claude Desktop oder jedem MCP-Client: `uvx brain-recall mcp` ([Details](#als-mcp-server-nutzen)).
 
 Suchst du eine lokale Mac-Desktop-App mit Multi-Agent-Gruppenchat, anbieterübergreifendem Kontingent-Failover und integriertem `brain-recall`? Siehe [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms).
 
@@ -340,17 +346,19 @@ Standardbibliothek, zwei Werkzeuge nur zum Lesen (`recall_search`,
 `recall_stats`), private Bereiche ausgeschlossen, außer sie werden genannt.
 
 ```bash
-claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
-codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+claude mcp add --scope user brain-recall -- uvx brain-recall mcp
+codex mcp add brain-recall -- uvx brain-recall mcp
 ```
 
 Cursor, Claude Desktop und andere erhalten denselben Befehl in ihren MCP-Einstellungen:
 
 ```json
-{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+{ "mcpServers": { "brain-recall": { "command": "uvx", "args": ["brain-recall", "mcp"] } } }
 ```
 
-Absoluten Pfad verwenden: Desktop-Apps starten oft ohne `~/.local/bin` im `PATH`.
+Bei Installation aus dem Quellcode den absoluten Pfad zu `bin/brain-recall` verwenden (Desktop-Apps starten oft ohne `~/.local/bin` im `PATH`).
+
+[![brain-recall MCP server](https://glama.ai/mcp/servers/0xTaoZ/brain-recall/badge)](https://glama.ai/mcp/servers/0xTaoZ/brain-recall)
 
 ## Benchmarks
 

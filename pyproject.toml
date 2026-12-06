@@ -1,6 +1,6 @@
 [project]
 name = "brain-recall"
-version = "0.3.0"
+version = "0.3.1"
 description = "Long memory, short context: redacted search over every coding agent's past sessions and memory files"
 readme = "README.md"
 requires-python = ">=3.11"

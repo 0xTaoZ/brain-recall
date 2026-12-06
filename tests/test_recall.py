@@ -1,4 +1,5 @@
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -6,7 +7,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from brain_recall import store  # noqa: E402
+from brain_recall import memories, parsers, store  # noqa: E402
 from brain_recall.parsers import parse_claude, parse_codex  # noqa: E402
 from brain_recall.redact import redact  # noqa: E402
 
@@ -254,3 +255,30 @@ class InitTests(unittest.TestCase):
             self.assertIn("brain-recall search", (root / "codex/AGENTS.md").read_text())
             self.assertEqual(report["entry_files_updated"], [str((root / "codex/AGENTS.md").resolve())])
             self.assertTrue((root / "config.toml").exists())
+
+    def test_env_dir_discovery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            claude_dir = root / "custom-claude"
+            codex_dir = root / "custom-codex"
+            (claude_dir / "projects" / "demo" / "memory").mkdir(parents=True)
+            (claude_dir / "CLAUDE.md").write_text("# rules\n")
+            (claude_dir / "projects" / "demo" / "memory" / "note.md").write_text("# note\n")
+            (codex_dir / "sessions").mkdir(parents=True)
+            (codex_dir / "memories").mkdir(parents=True)
+            (codex_dir / "memories" / "m.md").write_text("# codex mem\n")
+            old = {k: os.environ.get(k) for k in ("CLAUDE_CONFIG_DIR", "CODEX_HOME")}
+            os.environ["CLAUDE_CONFIG_DIR"] = str(claude_dir)
+            os.environ["CODEX_HOME"] = str(codex_dir)
+            try:
+                srcs = parsers.sources()
+                self.assertEqual(srcs["claude"][0], claude_dir / "projects")
+                self.assertEqual(srcs["codex"][0], codex_dir / "sessions")
+                found = {m.label for m in memories.detect()}
+                self.assertTrue({"claude-rules", "claude-memory", "codex-memory"}.issubset(found))
+            finally:
+                for k, v in old.items():
+                    if v is None:
+                        os.environ.pop(k, None)
+                    else:
+                        os.environ[k] = v

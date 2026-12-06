@@ -21,16 +21,31 @@ HOME = Path.home()
 MAX_BYTES = 5_000_000
 CHUNK = 2000
 
+def _env_dir(var: str, default: Path) -> Path:
+    raw = os.environ.get(var, "").strip()
+    return Path(raw).expanduser() if raw else default
+
+
+def _default_stores() -> list[tuple[str, Path, str]]:
+    home = Path.home()
+    claude = _env_dir("CLAUDE_CONFIG_DIR", home / ".claude")
+    codex = _env_dir("CODEX_HOME", home / ".codex")
+    gemini = _env_dir("GEMINI_CLI_HOME", home / ".gemini")
+    xdg_cfg = _env_dir("XDG_CONFIG_HOME", home / ".config")
+    return [
+        ("claude-memory", claude / "projects", "*/memory/**/*.md"),
+        ("claude-rules", claude, "CLAUDE.md"),
+        ("codex-memory", codex / "memories", "**/*.md"),
+        ("codex-rules", codex, "AGENTS.md"),
+        ("gemini-memory", gemini, "GEMINI.md"),
+        ("opencode-rules", xdg_cfg / "opencode", "AGENTS.md"),
+        ("cursor-rules", home / ".cursor" / "rules", "**/*.mdc"),
+    ]
+
+
 # (label, root, glob) — label becomes the `agent` column, e.g. codex-memory.
-DEFAULT_STORES = [
-    ("claude-memory", HOME / ".claude/projects", "*/memory/**/*.md"),
-    ("claude-rules", HOME / ".claude", "CLAUDE.md"),
-    ("codex-memory", HOME / ".codex/memories", "**/*.md"),
-    ("codex-rules", HOME / ".codex", "AGENTS.md"),
-    ("gemini-memory", HOME / ".gemini", "GEMINI.md"),
-    ("opencode-rules", HOME / ".config/opencode", "AGENTS.md"),
-    ("cursor-rules", HOME / ".cursor/rules", "**/*.mdc"),
-]
+DEFAULT_STORES = _default_stores()
+_INITIAL_STORES = DEFAULT_STORES
 
 
 @dataclass
@@ -43,7 +58,7 @@ class MemoryFile:
 
 def stores(extra: dict | None = None) -> list[tuple[str, Path, str]]:
     """Default stores plus `[memory_stores]` from the config: label = "root::glob"."""
-    out = list(DEFAULT_STORES)
+    out = _default_stores() if DEFAULT_STORES is _INITIAL_STORES else list(DEFAULT_STORES)
     for label, spec in (extra or {}).items():
         root, _, pattern = spec.partition("::")
         out.append((label, Path(root).expanduser(), pattern or "**/*.md"))

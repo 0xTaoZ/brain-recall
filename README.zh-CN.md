@@ -24,10 +24,16 @@ Claude Code、Codex、Gemini CLI、OpenCode：每个代理各记各的，每个�
 | LLM 调用、服务器、数据离开本机 | — | **都没有** |
 
 ```bash
-git clone https://github.com/0xTaoZ/brain-recall && ln -s "$PWD/brain-recall/bin/brain-recall" ~/.local/bin/
+pip install brain-recall   # 或：uv tool install brain-recall
 brain-recall init          # 找出每个代理的会话和记忆，建好共享大脑，全部建索引
 brain-recall search "容器为什么重启" -c
 ```
+
+**最省事：直接让你的编程代理自己装。** 把下面这句话贴给 Claude Code、Codex 或 Cursor：
+
+> 请安装 `brain-recall`（`pip install brain-recall` 或 `uv tool install brain-recall`），运行 `brain-recall detect` 看看找到了哪些本地会话日志和记忆文件，然后运行 `brain-recall init`（修改我的入口文件前先询问我）。
+
+在 Cursor、Claude Desktop 或任何 MCP 客户端中：`uvx brain-recall mcp`（[详情](#作为-mcp-服务使用)）。
 
 想要带多 Agent 群聊、跨厂商额度自动接力并原生内置 `brain-recall` 的 Mac 桌面端？见 [OneBrain Rooms](https://github.com/0xTaoZ/onebrain-rooms)。
 
@@ -248,17 +254,19 @@ team-notes = "~/notes::**/*.md"
 （`recall_search`、`recall_stats`），私有领域默认排除，除非指名。
 
 ```bash
-claude mcp add --scope user brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
-codex mcp add brain-recall -- /path/to/brain-recall/bin/brain-recall mcp
+claude mcp add --scope user brain-recall -- uvx brain-recall mcp
+codex mcp add brain-recall -- uvx brain-recall mcp
 ```
 
 Cursor、Claude Desktop 等在 MCP 设置里填同一条命令：
 
 ```json
-{ "mcpServers": { "brain-recall": { "command": "/path/to/brain-recall/bin/brain-recall", "args": ["mcp"] } } }
+{ "mcpServers": { "brain-recall": { "command": "uvx", "args": ["brain-recall", "mcp"] } } }
 ```
 
-请用绝对路径：桌面应用启动时 `PATH` 里常常没有 `~/.local/bin`。
+如果是从源码安装，请把 `"command"` 改为 `bin/brain-recall` 的绝对路径（桌面应用启动时 `PATH` 里常常没有 `~/.local/bin`）。
+
+[![brain-recall MCP server](https://glama.ai/mcp/servers/0xTaoZ/brain-recall/badge)](https://glama.ai/mcp/servers/0xTaoZ/brain-recall)
 
 ## 基准测试
 

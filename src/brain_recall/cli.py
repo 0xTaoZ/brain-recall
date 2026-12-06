@@ -22,7 +22,7 @@ from pathlib import Path
 
 from . import memories, store
 from .domains import DomainMap
-from .parsers import SOURCES, windows
+from .parsers import SOURCES, sources, windows
 from .redact import redact
 
 CONFIG = Path(os.environ.get("BRAIN_RECALL_CONFIG", Path.home() / ".config/brain-recall/config.toml"))
@@ -80,7 +80,7 @@ def cmd_ingest(cfg: dict, args) -> int:
     skip = store.forgotten(conn)
     totals = {"files": 0, "messages": 0, "redactions": 0, "bytes": 0}
     started = time.perf_counter()
-    for agent, (root, pattern, parser) in SOURCES.items():
+    for agent, (root, pattern, parser) in sources().items():
         if args.agent and agent != args.agent or not root.is_dir():
             continue
         for path, size in _unique_logs(root, pattern):
@@ -173,7 +173,7 @@ def cmd_init(cfg: dict, args) -> int:
 def cmd_detect(cfg: dict, args) -> int:
     """What this machine has: session logs per agent and memory files per store."""
     report = {"session_logs": {}, "memory_stores": {}}
-    for agent, (root, pattern, _parser) in SOURCES.items():
+    for agent, (root, pattern, _parser) in sources().items():
         if root.is_dir():
             logs = _unique_logs(root, pattern)
             report["session_logs"][agent] = {"root": str(root), "sessions": len(logs),

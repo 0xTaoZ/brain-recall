@@ -13,6 +13,7 @@ often copied from untrusted pages, and rarely what a later question needs.
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass
 from pathlib import Path
@@ -177,7 +178,18 @@ def parse_codex(path: Path, offset: int = 0, state: dict | None = None) -> tuple
     return out, end
 
 
-SOURCES = {
-    "claude": (Path.home() / ".claude" / "projects", "*/*.jsonl", parse_claude),
-    "codex": (Path.home() / ".codex" / "sessions", "**/rollout-*.jsonl", parse_codex),
-}
+def _env_dir(var: str, default: Path) -> Path:
+    raw = os.environ.get(var, "").strip()
+    return Path(raw).expanduser() if raw else default
+
+
+def sources() -> dict[str, tuple[Path, str, object]]:
+    """Session log roots, respecting CLAUDE_CONFIG_DIR and CODEX_HOME."""
+    home = Path.home()
+    return {
+        "claude": (_env_dir("CLAUDE_CONFIG_DIR", home / ".claude") / "projects", "*/*.jsonl", parse_claude),
+        "codex": (_env_dir("CODEX_HOME", home / ".codex") / "sessions", "**/rollout-*.jsonl", parse_codex),
+    }
+
+
+SOURCES = sources()
